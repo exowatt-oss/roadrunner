@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# The check is cheap (one df); the prune itself only runs above PRUNE_THRESHOLD_PCT.
+[Unit]
+Description=Roadrunner disk prune check every 30 minutes
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

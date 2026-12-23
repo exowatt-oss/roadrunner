@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/wp-reconciler.service: gives every GitHub push and PR update a
+# Woodpecker pipeline, whether or not its webhook arrived (see engine/wp-reconciler).
+# Run one with RECONCILER_ROLE=primary and optionally a second, on another host, with
+# RECONCILER_ROLE=secondary. Settings: /etc/roadrunner/roadrunner.env (WOODPECKER_URL,
+# WOODPECKER_PUBLIC_WEBHOOK_URL, RECONCILER_*) and secrets.env (WOODPECKER_TOKEN,
+# GITHUB_TOKEN or the GitHub App key path).
+[Unit]
+Description=Roadrunner webhook reconciler (wp-reconciler)
+After=network-online.target
+Wants=network-online.target
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=roadrunner
+Group=roadrunner
+EnvironmentFile=/etc/roadrunner/roadrunner.env
+EnvironmentFile=/etc/roadrunner/secrets.env
+Environment=PYTHONUNBUFFERED=1
+StateDirectory=roadrunner/reconciler
+StateDirectoryMode=0750
+ExecStart=/usr/bin/python3 /opt/roadrunner/engine/wp-reconciler --config /dev/null
+Restart=always
+RestartSec=10
+# The loop pings the watchdog after every repo and every tick (a tick is bounded to
+# RECONCILER_TICK_BUDGET, every HTTP call to 10-30 s); a hung process is restarted.
+WatchdogSec=300
+TimeoutStartSec=60
+TimeoutStopSec=20
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

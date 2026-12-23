@@ -1,0 +1,30 @@
+{
+  "body": "{\"repo\":{\"full_name\":\"acme-org/demo-repo\"},\"pipeline\":{\"event\":\"pull_request\",\"branch\":\"main\"}}",
+  "headers": {
+    "Accept-Encoding": [
+      "gzip"
+    ],
+    "Content-Digest": [
+      "sha-256=:UxFCg1thW5JicX3BtTh0IUfcmsQ0TZ3gIk6ZJ71NKEo=:"
+    ],
+    "Content-Length": [
+      "95"
+    ],
+    "Content-Type": [
+      "application/json"
+    ],
+    "Signature": [
+      "woodpecker-ci-extensions=:NxEsZKyXHX3uIAJZTBX4Y+9xdiTFdpy9JKWIBBGz1UHNTPMHx5ue/QCO8Qq6Bs0UtE8KGaqaA/cQRjkoKcAyAw==:"
+    ],
+    "Signature-Input": [
+      "woodpecker-ci-extensions=(\"@request-target\" \"content-digest\");created=1793021309;alg=\"ed25519\""
+    ],
+    "User-Agent": [
+      "Go-http-client/1.1"
+    ]
+  },
+  "method": "POST",
+  "path": "/api/rr/v1/woodpecker/config?x=1",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAbR19s208bxqgvI4NguNDsXgOwyE9ldCHDoql9KUoti8=\n-----END PUBLIC KEY-----\n",
+  "_doc": "Request in the exact wire format Woodpecker 3.18.1 sends to a configuration extension (RFC 9421, ed25519). Re-signed with a throwaway test key for the open-source fixture."
+}

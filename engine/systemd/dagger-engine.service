@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/dagger-engine.service on a Roadrunner engine host.
+# The trusted Dagger engine: push, tag, cron, manual and deploy runs (ci-dagger).
+# systemd is the only supervisor (no container --restart policy).
+#
+# Clean shutdown matters: an engine that dies without a clean exit (SIGKILL, crash)
+# loses its whole cache on the next start. So every way this unit stops the engine
+# is a SIGTERM with a grace period, never a forced removal of a live container.
+#
+# Settings (/etc/roadrunner/roadrunner.env overrides the defaults below):
+#   DAGGER_ENGINE_IMAGE        engine image (default registry.dagger.io/engine:v0.21.10)
+#   DAGGER_ENGINE_IMAGE_ID     optional: space-separated allowed image ids; the start fails
+#                              when the local image is anything else
+#   DAGGER_ENGINE_CONFIG       base engine.json (rendered with CI_REGISTRY_MIRROR, if set)
+#   DAGGER_ENGINE_STATE_DIR    cache and state (default /var/lib/roadrunner/dagger-engine)
+#   DAGGER_ENGINE_EXTRA_ARGS   extra container run flags, e.g. "--memory 21g --memory-swap 29g -e GOMEMLIMIT=8GiB"
+#   DAGGER_SOCKET_GROUP        group allowed on the socket (default dagger)
+#   CONTAINER_CLI              docker (default) or nerdctl
+# Socket: /run/dagger-engine/buildkitd.sock (ci-dagger's default runner host).
+[Unit]
+Description=Roadrunner Dagger engine (trusted runs)
+After=docker.service containerd.service network-online.target
+Wants=docker.service containerd.service network-online.target
+
+[Service]
+Environment=DAGGER_ENGINE_IMAGE=registry.dagger.io/engine:v0.21.10
+Environment=DAGGER_ENGINE_IMAGE_ID=
+Environment=DAGGER_ENGINE_CONFIG=/opt/roadrunner/engine/config/engine.json
+Environment=DAGGER_ENGINE_STATE_DIR=/var/lib/roadrunner/dagger-engine
+Environment=DAGGER_ENGINE_EXTRA_ARGS=
+Environment=DAGGER_SOCKET_GROUP=dagger
+Environment=CONTAINER_CLI=docker
+EnvironmentFile=-/etc/roadrunner/roadrunner.env
+# Pull a missing image; with DAGGER_ENGINE_IMAGE_ID set, refuse any other image before a
+# leftover container is touched.
+ExecStartPre=/bin/sh -c '$$CONTAINER_CLI image inspect "$$DAGGER_ENGINE_IMAGE" >/dev/null 2>&1 || $$CONTAINER_CLI pull "$$DAGGER_ENGINE_IMAGE"'
+ExecStartPre=/bin/sh -c '[ -z "$$DAGGER_ENGINE_IMAGE_ID" ] && exit 0; id=$$($$CONTAINER_CLI image inspect -f "{{.Id}}" "$$DAGGER_ENGINE_IMAGE" 2>/dev/null) || id=missing; case " $$DAGGER_ENGINE_IMAGE_ID " in *" $$id "*) exit 0 ;; esac; echo "$$DAGGER_ENGINE_IMAGE is $$id, not one of: $$DAGGER_ENGINE_IMAGE_ID" >&2; exit 1'
+# A container left over from an earlier start is stopped gracefully first; the rm only
+# ever sees an exited container.
+ExecStartPre=-/bin/sh -c '$$CONTAINER_CLI stop --time 290 dagger-engine'
+ExecStartPre=-/bin/sh -c '$$CONTAINER_CLI rm -f dagger-engine'
+ExecStartPre=/bin/sh -c 'install -d -m 0750 -g "$$DAGGER_SOCKET_GROUP" /run/dagger-engine && install -d -m 0700 "$$DAGGER_ENGINE_STATE_DIR"'
+# A stale socket from an unclean exit would satisfy the wait below at once.
+ExecStartPre=/bin/rm -f /run/dagger-engine/buildkitd.sock
+ExecStartPre=/opt/roadrunner/engine/render-engine-config ${DAGGER_ENGINE_CONFIG} /run/roadrunner/engine.json
+ExecStart=/bin/sh -c 'exec $$CONTAINER_CLI run --rm --name dagger-engine --privileged \
+  --stop-signal SIGTERM --stop-timeout 290 \
+  $$DAGGER_ENGINE_EXTRA_ARGS \
+  -v "$$DAGGER_ENGINE_STATE_DIR":/var/lib/dagger \
+  -v /run/dagger-engine:/run/dagger \
+  -v /run/roadrunner/engine.json:/etc/dagger/engine.json:ro \
+  -e DO_NOT_TRACK=1 \
+  "$$DAGGER_ENGINE_IMAGE" --addr unix:///run/dagger/buildkitd.sock'
+ExecStartPost=/bin/sh -c 'for i in $$(seq 1 120); do [ -S /run/dagger-engine/buildkitd.sock ] && break; sleep 1; done; chgrp "$$DAGGER_SOCKET_GROUP" /run/dagger-engine/buildkitd.sock && chmod 0660 /run/dagger-engine/buildkitd.sock'
+# Graceful drain: running execs get the container's stop timeout before a kill.
+ExecStop=/bin/sh -c '$$CONTAINER_CLI stop --time 290 dagger-engine'
+TimeoutStopSec=300
+KillSignal=SIGTERM
+KillMode=mixed
+Restart=always
+RestartSec=5
+# Covers a graceful stop of a leftover container, an image pull and the socket wait.
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

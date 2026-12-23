@@ -1,0 +1,34 @@
+# .woodpecker/ci.yaml: checks on every pull request and every push to main.
+#
+# Each step calls ci-dagger, which runs a function of the ci-dagger Dagger module
+# (https://github.com/exowatt-oss/ci-dagger) on the Roadrunner Dagger engine.
+# The module version comes from CI_DAGGER_MODULE; a leading vX.Y.Z argument pins it here.
+#
+# image: on Proxmox LXC (local backend) the step runs on the engine host and the image is
+# ignored. On K3s (Kubernetes backend) it is the step's pod image.
+#
+# Woodpecker substitutes ${VAR} when it compiles the pipeline. Write $$ for a shell $.
+
+when:
+  - event: pull_request
+  - event: [push, manual]
+    branch: main
+
+steps:
+  # Python: uv sync, then lint and tests in a cached container.
+  - name: backend
+    image: roadrunner-tools:local
+    depends_on: []
+    commands:
+      - >-
+        ci-dagger v0.18.0 python-uv --src=. --repo="$$CI_REPO_NAME" --dir=backend
+        --run='uv run ruff check && uv run pytest -q'
+
+  # Node: npm ci, then the build and test scripts.
+  - name: frontend
+    image: roadrunner-tools:local
+    depends_on: []
+    commands:
+      - >-
+        ci-dagger v0.18.0 npm --src=. --repo="$$CI_REPO_NAME" --dir=frontend --node=22
+        --scripts=build,test

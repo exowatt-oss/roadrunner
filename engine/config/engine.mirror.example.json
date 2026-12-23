@@ -1,0 +1,15 @@
+{
+  "logLevel": "info",
+  "gc": {
+    "reservedSpace": "20GB",
+    "maxUsedSpace": "120GB",
+    "minFreeSpace": "25%",
+    "sweepSize": "10GB"
+  },
+  "registries": {
+    "docker.io": { "mirrors": ["mirror.example.internal:5000/docker.io"] },
+    "ghcr.io": { "mirrors": ["mirror.example.internal:5000/ghcr.io"] },
+    "quay.io": { "mirrors": ["mirror.example.internal:5000/quay.io"] },
+    "mirror.example.internal:5000": { "http": false, "ca": ["/etc/ssl/certs/mirror-ca.pem"] }
+  }
+}

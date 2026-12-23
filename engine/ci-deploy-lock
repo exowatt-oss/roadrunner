@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# ci-deploy-lock: one exclusive lock per name, shared by every engine host, so the
+# same repo never deploys on two hosts at once (an older commit finishing last would
+# be a rollback). The lock lives on one host (CI_DEPLOY_LOCK_HOST) and is held for
+# the lifetime of an ssh session to it.
+#
+# Client (engine host):
+#   ci-deploy-lock run <name> -- <command> [args...]
+#     Takes the lock, runs the command, releases the lock when the command exits
+#     (or this process is killed, or the host dies: the lock host's sshd drops a
+#     dead session, see ClientAliveInterval). Exits with the command's status.
+#     CI_DEPLOY_LOCK_HOST unset = a local flock under CI_DEPLOY_LOCK_DIR.
+#
+# Server (lock host): the forced command of the lock user, e.g. in
+#   ~<user>/.ssh/authorized_keys:
+#     restrict,command="/opt/roadrunner/engine/ci-deploy-lock serve" ssh-ed25519 AAAA...
+#   It reads the lock name from SSH_ORIGINAL_COMMAND, prints LOCKED once the lock
+#   is held, then holds it until stdin closes. Hard cap: CI_DEPLOY_LOCK_MAX_HOLD.
+#   Recommended sshd settings for the lock user: ClientAliveInterval 15,
+#   ClientAliveCountMax 4 (a dead client releases its lock within about a minute).
+#
+# Environment:
+#   CI_DEPLOY_LOCK_HOST        lock host (client). Unset: local lock.
+#   CI_DEPLOY_LOCK_USER        ssh user on the lock host (default roadrunner)
+#   CI_DEPLOY_LOCK_DIR         lock files (server, or local mode; default /run/roadrunner-locks)
+#   CI_DEPLOY_LOCK_TIMEOUT     seconds to wait for the lock (default 600)
+#   CI_DEPLOY_LOCK_MAX_HOLD    seconds a lock may be held (server; default 7200)
+#   CI_DEPLOY_LOCK_SSH_KEY     ssh identity file (client; optional)
+#   CI_DEPLOY_LOCK_KNOWN_HOSTS known_hosts file pinning the lock host (client; optional)
+#   CI_DEPLOY_LOCK_PORT        ssh port (client; optional)
+set -euo pipefail
+
+USER_="${CI_DEPLOY_LOCK_USER:-roadrunner}"
+DIR="${CI_DEPLOY_LOCK_DIR:-/run/roadrunner-locks}"
+TIMEOUT="${CI_DEPLOY_LOCK_TIMEOUT:-600}"
+MAX_HOLD="${CI_DEPLOY_LOCK_MAX_HOLD:-7200}"
+
+die() { echo "ci-deploy-lock: $*" >&2; exit 2; }
+valid_name() { case "$1" in ''|*[!a-z0-9._-]*|.*) return 1 ;; esac; return 0; }
+[[ "$TIMEOUT" =~ ^[0-9]+$ ]] || die "CI_DEPLOY_LOCK_TIMEOUT must be a number of seconds"
+[[ "$MAX_HOLD" =~ ^[0-9]+$ ]] || die "CI_DEPLOY_LOCK_MAX_HOLD must be a number of seconds"
+
+serve() {
+  local name="${SSH_ORIGINAL_COMMAND:-${1:-}}"
+  valid_name "$name" || die "bad lock name"
+  mkdir -p "$DIR"
+  exec timeout "$MAX_HOLD" flock -w "$TIMEOUT" "$DIR/$name.lock" \
+    sh -c 'echo LOCKED; exec cat >/dev/null'
+}
+
+run() {
+  local name="${1:-}"; shift || true
+  valid_name "$name" || die "bad lock name '$name' (allowed: a-z 0-9 . _ -, not starting with .)"
+  [[ "${1:-}" == -- ]] && shift
+  [[ $# -ge 1 ]] || die "usage: ci-deploy-lock run <name> -- <command> [args...]"
+
+  if [[ -z "${CI_DEPLOY_LOCK_HOST:-}" ]]; then
+    mkdir -p "$DIR"
+    exec 8>"$DIR/$name.lock"
+    echo "ci-deploy-lock: waiting for the local deploy lock '$name'" >&2
+    flock -w "$TIMEOUT" 8 || die "local deploy lock '$name' not acquired within ${TIMEOUT}s; not deploying"
+    echo "ci-deploy-lock: holding the local deploy lock '$name'" >&2
+    local rc=0; "$@" 8>&- || rc=$?
+    exit "$rc"
+  fi
+
+  local host="$CI_DEPLOY_LOCK_HOST"
+  [[ "$host" == *@* ]] || host="$USER_@$host"
+  local ssh_opts=(-T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+  [[ -z "${CI_DEPLOY_LOCK_SSH_KEY:-}" ]] || ssh_opts+=(-o IdentitiesOnly=yes -i "$CI_DEPLOY_LOCK_SSH_KEY")
+  if [[ -n "${CI_DEPLOY_LOCK_KNOWN_HOSTS:-}" ]]; then
+    ssh_opts+=(-o "UserKnownHostsFile=$CI_DEPLOY_LOCK_KNOWN_HOSTS" -o StrictHostKeyChecking=yes)
+  fi
+  [[ -z "${CI_DEPLOY_LOCK_PORT:-}" ]] || ssh_opts+=(-p "$CI_DEPLOY_LOCK_PORT")
+
+  # fd 6 is the ssh session's stdin: the lock is held while this process keeps it
+  # open. ssh's stdout ("LOCKED") arrives through a fifo on fd 7.
+  local tmpd; tmpd="$(mktemp -d)"
+  mkfifo "$tmpd/out"
+  exec 6> >(exec ssh "${ssh_opts[@]}" "$host" "$name" >"$tmpd/out")
+  exec 7<"$tmpd/out"
+  rm -rf "$tmpd"
+  echo "ci-deploy-lock: waiting for the cross-host deploy lock '$name' (${host#*@})" >&2
+  local line=""
+  read -r -t "$((TIMEOUT + 30))" line <&7 || true
+  [[ "$line" == LOCKED ]] || die "cross-host deploy lock '$name' not acquired (lock host unreachable or ${TIMEOUT}s timeout); not deploying"
+  echo "ci-deploy-lock: holding the cross-host deploy lock '$name'" >&2
+  # The command gets neither fd, so nothing it leaves running can keep the lock.
+  local rc=0; "$@" 6>&- 7<&- || rc=$?
+  exit "$rc"   # fd 6 closes with this process: the lock host releases the lock
+}
+
+case "${1:-}" in
+  run) shift; run "$@" ;;
+  serve) shift; serve "$@" ;;
+  "")
+    [[ -n "${SSH_ORIGINAL_COMMAND:-}" ]] || die "usage: ci-deploy-lock run <name> -- <command> [args...] | ci-deploy-lock serve"
+    serve ;;
+  *) die "unknown command '$1' (run | serve)" ;;
+esac

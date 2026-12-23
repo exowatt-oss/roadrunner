@@ -1,0 +1,1367 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""wp-reconciler: make every GitHub push and pull request update get a Woodpecker
+pipeline, whether or not its webhook arrived.
+
+Runs as a long-lived systemd service (Type=notify, Restart=always, WatchdogSec).
+Two instances may run at once, on different hosts:
+  * RECONCILER_ROLE=primary, usually next to the Woodpecker server.
+  * RECONCILER_ROLE=secondary, on another host. It acts later than the primary
+    unless the primary's heartbeat (RECONCILER_PEER_METRICS_URL) is stale; then
+    it takes over with the primary's timings.
+Both are safe together: every action is gated on Woodpecker having no pipeline
+for (sha, event).
+
+Every tick (RECONCILER_TICK_S, default 60 s):
+  1. Repos = every repo active in Woodpecker (discovered, never a hand-kept
+     list). RECONCILER_EXTRA_REPOS adds repos the Woodpecker token cannot list.
+  2. Expected (sha, event) items, from GitHub state, not from webhooks:
+       - default-branch head  -> needs a push or manual pipeline
+       - every open PR's head -> needs a pull_request pipeline
+     plus (every RECONCILER_SWEEP_INTERVAL) push and PR deliveries of the last
+     RECONCILER_REDELIVER_MAX_AGE whose attempts all failed or were all 202.
+  3. An item is covered when Woodpecker has a pipeline for it, or a delivery for
+     it got a synchronous 2xx (200/204: Woodpecker built, filtered or ignored
+     it). Otherwise, by age since first seen, it climbs a ladder:
+       >= REDELIVER_AFTER  GitHub redelivery of its delivery (if one exists)
+       >= DIRECT_AFTER     direct injection: POST the delivery's original
+                           payload (or one rebuilt from the PR or commit API)
+                           to Woodpecker's own /api/hook with the repo's hook
+                           token, bypassing GitHub delivery and any public edge.
+                           The pipeline keeps the exact push / pull_request
+                           semantics (path filters, PR refs, secret scoping).
+                           A failed redelivery escalates at once.
+       >= MANUAL_AFTER     default branch only, injection impossible: manual
+                           pipeline on the branch (event manual, CI_RECONCILED=1)
+     Each step is bounded (attempt caps, spacing), never cancels anything and
+     is skipped whenever Woodpecker's API is unreachable (cannot verify).
+Hourly: repos that carry .woodpecker/ on the default branch but are not active
+in Woodpecker are reported (wp_reconciler_lane_repo_inactive). Discovery never
+activates a repo.
+
+GitHub auth: GITHUB_TOKEN (or GITHUB_TOKEN_FILE), or a GitHub App
+(GITHUB_APP_ID, GITHUB_APP_KEY_FILE, optional GITHUB_APP_INSTALLATION_IDS).
+The token needs read access to contents, pull requests and webhooks, and
+write access to webhooks for redelivery.
+
+Metrics: Prometheus textfile ($RECONCILER_TEXTFILE_DIR/wp-reconciler-<role>.prom).
+Never prints secrets (tokens, the hook URL's access_token).
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import hmac
+import concurrent.futures
+import math
+import json
+import os
+import re
+import shlex
+import socket
+import subprocess
+import sys
+import time
+import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+# ----------------------------------------------------------------------------
+# config
+# ----------------------------------------------------------------------------
+DEFAULT_CONFIG = ["/etc/roadrunner/roadrunner.env", "/etc/roadrunner/secrets.env"]
+
+
+def load_env_files(paths: list[str]) -> dict[str, str]:
+    """KEY=value lines, shell-style quoting, `#` comments (also trailing)."""
+    out: dict[str, str] = {}
+    for p in paths:
+        try:
+            with open(p, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except (FileNotFoundError, PermissionError):
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            try:
+                parts = shlex.split(v, comments=True)
+            except ValueError:
+                parts = [v]
+            out[k] = " ".join(parts)
+    return out
+
+
+def read_secret(value: str | None, path: str | None) -> str:
+    """A secret from its env value, else from a file (first line, stripped)."""
+    if value:
+        return value.strip()
+    if path:
+        try:
+            with open(path, encoding="utf-8") as f:
+                return f.read().strip()
+        except (FileNotFoundError, PermissionError):
+            return ""
+    return ""
+
+
+class Cfg:
+    def __init__(self, env: dict[str, str]):
+        g = lambda k, d=None: os.environ.get(k, env.get(k, d))  # noqa: E731
+        r = lambda k, d=None: g(f"RECONCILER_{k}", d)  # noqa: E731
+        self.role = r("ROLE", "primary")
+        if self.role not in ("primary", "secondary"):
+            raise ValueError(f"RECONCILER_ROLE must be primary or secondary, not {self.role!r}")
+        # GitHub: a token, or a GitHub App
+        self.github_token = read_secret(g("GITHUB_TOKEN"), g("GITHUB_TOKEN_FILE"))
+        self.app_id = g("GITHUB_APP_ID")
+        self.app_key_file = g("GITHUB_APP_KEY_FILE", "/etc/roadrunner/github-app.pem")
+        self.installation_ids = dict(
+            pair.split("=", 1) for pair in (g("GITHUB_APP_INSTALLATION_IDS", "") or "").split() if "=" in pair
+        )
+        self.gh_api = (g("GITHUB_API_URL", "https://api.github.com")).rstrip("/")
+        # Woodpecker
+        self.wp_url = (g("WOODPECKER_URL", "http://127.0.0.1:8000")).rstrip("/")
+        self.wp_token = read_secret(g("WOODPECKER_TOKEN"), g("WOODPECKER_TOKEN_FILE"))
+        # The URL GitHub delivers webhooks to. Its host picks the Woodpecker hook among a repo's
+        # webhooks. Unset: any webhook whose URL path ends in /api/hook.
+        public = g("WOODPECKER_PUBLIC_WEBHOOK_URL", "") or ""
+        self.hook_host = urllib.parse.urlsplit(public).netloc if public else ""
+        # Direct injection to /api/hook (ladder step 2). On by default; 0 skips to the manual step.
+        self.direct_inject = r("DIRECT_INJECT", "1") != "0"
+        # Optional: the repo webhook's secret, to sign injected payloads (X-Hub-Signature-256).
+        self.webhook_secret = read_secret(g("GITHUB_WEBHOOK_SECRET"), g("GITHUB_WEBHOOK_SECRET_FILE"))
+        self.extra_repos = (r("EXTRA_REPOS", "") or "").replace(",", " ").split()
+        self.state_dir = r("STATE_DIR", "/var/lib/roadrunner/reconciler")
+        self.textfile_dir = r("TEXTFILE_DIR", os.path.join(self.state_dir, "textfile"))
+        self.interval = int(r("TICK_S", "60"))
+        self.sweep_interval = int(r("SWEEP_INTERVAL", "300"))
+        self.discover_interval = int(r("DISCOVER_INTERVAL", "3600"))
+        self.discover_retry_interval = max(1, int(r("DISCOVER_RETRY_INTERVAL", "300")))
+        # ladder timings (seconds since the item was first seen)
+        self.redeliver_after = int(r("REDELIVER_AFTER", "120"))
+        self.direct_after = int(r("DIRECT_AFTER", "210"))
+        self.manual_after = int(r("MANUAL_AFTER", "600"))
+        # the secondary waits this much longer unless the primary looks dead
+        self.secondary_delay = int(r("SECONDARY_DELAY", "240"))
+        self.peer_metrics_url = r("PEER_METRICS_URL", "")
+        self.peer_stale_after = int(r("PEER_STALE_AFTER", "180"))
+        self.accepted_grace = int(r("ACCEPTED_GRACE", "180"))  # Woodpecker 202 -> <=2 min background
+        self.redelivery_wait = int(r("REDELIVERY_WAIT", "90"))  # outcome of a redelivery before escalating
+        self.redeliver_max_age = int(r("REDELIVER_MAX_AGE", "21600"))
+        self.pr_max_age = int(r("PR_MAX_AGE", "21600"))  # ignore PRs not updated for this long
+        self.stuck_after = int(r("STUCK_AFTER", "1800"))
+        self.max_actions = int(r("MAX_ACTIONS_PER_TICK", "10"))
+        self.tick_budget = int(r("TICK_BUDGET", "150"))
+        self.http_timeout = float(r("HTTP_TIMEOUT", "10"))
+        self.dry_run = r("DRY_RUN", "0") == "1"
+
+
+# ----------------------------------------------------------------------------
+# helpers
+# ----------------------------------------------------------------------------
+def log(msg: str) -> None:
+    print(f"wp-reconciler: {msg}", flush=True)
+
+
+def now() -> float:
+    return time.time()
+
+
+def iso_ts(s: str | None) -> float:
+    if not s:
+        return 0.0
+    s = s.replace("Z", "+00:00")
+    if "." in s:  # 2026-01-02T14:28:02.231+00:00
+        head, tail = s.split(".", 1)
+        tz = "+" + tail.split("+", 1)[1] if "+" in tail else ""
+        s = head + tz
+    from datetime import datetime
+
+    return datetime.fromisoformat(s).timestamp()
+
+
+def sd_notify(msg: str) -> None:
+    addr = os.environ.get("NOTIFY_SOCKET")
+    if not addr:
+        return
+    if addr.startswith("@"):
+        addr = "\0" + addr[1:]
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as s:
+            s.connect(addr)
+            s.sendall(msg.encode())
+    except OSError:
+        pass
+
+
+class HttpError(Exception):
+    def __init__(self, status: int, body: bytes = b"", msg: str = ""):
+        super().__init__(msg or f"HTTP {status}")
+        self.status = status
+        self.body = body
+
+
+def http(method: str, url: str, headers: dict[str, str] | None = None, body: bytes | None = None,
+         timeout: float = 10.0) -> tuple[int, dict[str, str], bytes]:
+    """Returns (status, headers, body) for any HTTP status; raises HttpError(0) on transport errors."""
+    req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, e.read() or b""
+    except (urllib.error.URLError, OSError, TimeoutError) as e:
+        raise HttpError(0, msg=f"{type(e).__name__}: {getattr(e, 'reason', e)}") from None
+
+
+def b64url(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+# ----------------------------------------------------------------------------
+# GitHub (a token or App installation tokens, ETag cache, rate-limit tracking)
+# ----------------------------------------------------------------------------
+TOKEN_INST = "token"  # pseudo installation id when GITHUB_TOKEN is used
+
+
+class GitHub:
+    def __init__(self, cfg: Cfg, metrics: "Metrics"):
+        self.cfg = cfg
+        self.m = metrics
+        self.tokens: dict[str, tuple[str, float]] = {}  # installation -> (token, expires)
+        self.etags: dict[str, tuple[str, Any]] = {}  # url|inst -> (etag, parsed json)
+        self.repo_inst: dict[str, str] = {}
+        self.rate: dict[str, int] = {}
+        self.limit: dict[str, int] = {}
+
+    def jwt(self) -> str:
+        t = int(now())
+        head = b64url(json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
+        payload = b64url(json.dumps({"iat": t - 60, "exp": t + 540, "iss": str(self.cfg.app_id)}).encode())
+        signing = f"{head}.{payload}".encode()
+        sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", self.cfg.app_key_file],
+                             input=signing, capture_output=True, check=True, timeout=20).stdout
+        return f"{head}.{payload}.{b64url(sig)}"
+
+    def installation_for(self, repo: str) -> str:
+        if self.cfg.github_token:
+            return TOKEN_INST  # one credential for every repo
+        owner = repo.split("/", 1)[0].lower()
+        for k, v in self.cfg.installation_ids.items():
+            if k.lower() == owner:
+                return v
+        if repo in self.repo_inst:
+            return self.repo_inst[repo]
+        st, _, body = http("GET", f"{self.cfg.gh_api}/repos/{repo}/installation",
+                           {"Authorization": f"Bearer {self.jwt()}", "Accept": "application/vnd.github+json"},
+                           timeout=self.cfg.http_timeout)
+        if st != 200:
+            raise HttpError(st, body, f"no GitHub App installation covers {repo} (HTTP {st})")
+        self.repo_inst[repo] = str(json.loads(body)["id"])
+        return self.repo_inst[repo]
+
+    def installations(self) -> set[str]:
+        """App installation ids: GITHUB_APP_INSTALLATION_IDS, else every installation of the App."""
+        if self.cfg.installation_ids:
+            return set(self.cfg.installation_ids.values())
+        out: set[str] = set()
+        for page in range(1, 11):
+            st, _, body = http("GET", f"{self.cfg.gh_api}/app/installations?per_page=100&page={page}",
+                               {"Authorization": f"Bearer {self.jwt()}", "Accept": "application/vnd.github+json"},
+                               timeout=self.cfg.http_timeout)
+            if st != 200:
+                raise HttpError(st, body, f"list App installations: HTTP {st}")
+            batch = json.loads(body)
+            out |= {str(i["id"]) for i in batch}
+            if len(batch) < 100:
+                break
+        return out
+
+    def token(self, inst: str) -> str:
+        if inst == TOKEN_INST:
+            return self.cfg.github_token
+        tok, exp = self.tokens.get(inst, ("", 0.0))
+        if tok and exp - now() > 300:
+            return tok
+        try:
+            st, _, body = http("POST", f"{self.cfg.gh_api}/app/installations/{inst}/access_tokens",
+                               {"Authorization": f"Bearer {self.jwt()}", "Accept": "application/vnd.github+json"},
+                               timeout=self.cfg.http_timeout)
+        except (HttpError, subprocess.SubprocessError, OSError) as e:
+            self.m.inc("wp_reconciler_token_mint_failures_total", {})
+            raise HttpError(0, msg=f"installation token mint failed ({inst}): {e}") from None
+        if st != 201:
+            self.m.inc("wp_reconciler_token_mint_failures_total", {})
+            raise HttpError(st, body, f"installation token mint failed ({inst}): HTTP {st}")
+        j = json.loads(body)
+        self.tokens[inst] = (j["token"], iso_ts(j.get("expires_at")) or now() + 3000)
+        return j["token"]
+
+    def req(self, method: str, path: str, repo: str | None = None, inst: str | None = None,
+            body: Any = None, etag: bool = False, raw_url: str | None = None) -> tuple[int, Any, dict[str, str]]:
+        inst = inst or self.installation_for(repo or "")
+        url = raw_url or (path if path.startswith("http") else f"{self.cfg.gh_api}{path}")
+        hdr = {"Authorization": f"Bearer {self.token(inst)}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "wp-reconciler"}
+        key = f"{inst}|{url}"
+        if etag and method == "GET" and key in self.etags:
+            hdr["If-None-Match"] = self.etags[key][0]
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            hdr["Content-Type"] = "application/json"
+        st, h, b = http(method, url, hdr, data, timeout=self.cfg.http_timeout)
+        if "x-ratelimit-remaining" in h:
+            res = h.get("x-ratelimit-resource", "core")
+            self.rate[f"{inst}|{res}"] = int(h["x-ratelimit-remaining"])
+            if "x-ratelimit-limit" in h:
+                self.limit[f"{inst}|{res}"] = int(h["x-ratelimit-limit"])
+        if st == 304 and key in self.etags:
+            # Conditional hit: costs no rate limit (the webhook_deliveries budget is only 500/h).
+            return 304, self.etags[key][1], h
+        parsed: Any = None
+        if b:
+            try:
+                parsed = json.loads(b)
+            except ValueError:
+                parsed = b.decode(errors="replace")
+        if etag and st == 200 and h.get("etag"):
+            self.etags[key] = (h["etag"], parsed)
+            if len(self.etags) > 2000:
+                self.etags.pop(next(iter(self.etags)))
+        return st, parsed, h
+
+    def get(self, path: str, repo: str | None = None, inst: str | None = None, etag: bool = False) -> Any:
+        st, j, _ = self.req("GET", path, repo=repo, inst=inst, etag=etag)
+        if st not in (200, 304):
+            raise HttpError(st, msg=f"GET {path}: HTTP {st}")
+        return j
+
+    def graphql(self, inst: str, query: str) -> dict:
+        st, j, _ = self.req("POST", "/graphql", inst=inst, body={"query": query})
+        if st != 200 or not isinstance(j, dict):
+            raise HttpError(st, msg=f"graphql: HTTP {st}")
+        return j
+
+    def low_on_budget(self, resource: str = "webhook_deliveries") -> bool:
+        """True if any installation has < 15 % of its window left for this resource."""
+        for k, v in self.rate.items():
+            if k.endswith(f"|{resource}") and v < 0.15 * self.limit.get(k, 5000):
+                return True
+        return False
+
+
+# ----------------------------------------------------------------------------
+# Woodpecker
+# ----------------------------------------------------------------------------
+class Woodpecker:
+    def __init__(self, cfg: Cfg):
+        self.cfg = cfg
+        self.token = cfg.wp_token
+
+    def req(self, method: str, path: str, body: Any = None) -> tuple[int, Any, dict[str, str]]:
+        hdr = {"Authorization": f"Bearer {self.token}", "User-Agent": "wp-reconciler"}
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            hdr["Content-Type"] = "application/json"
+        st, h, b = http(method, f"{self.cfg.wp_url}/api{path}", hdr, data, timeout=self.cfg.http_timeout)
+        parsed: Any = None
+        if b:
+            try:
+                parsed = json.loads(b)
+            except ValueError:
+                parsed = b.decode(errors="replace")
+        return st, parsed, h
+
+    def get(self, path: str) -> Any:
+        st, j, _ = self.req("GET", path)
+        if st != 200:
+            raise HttpError(st, msg=f"woodpecker GET {path}: HTTP {st}")
+        return j
+
+    def active_repos(self) -> list[dict]:
+        """Every active repo (admin token); a non-admin token sees the repos it can access."""
+        out: list[dict] = []
+        st, _, _ = self.req("GET", "/repos?active=true&perPage=1&page=1")
+        path = "/repos?active=true" if st == 200 else "/user/repos?all=false"
+        for page in range(1, 21):
+            batch = self.get(f"{path}&perPage=50&page={page}")
+            if not batch:
+                break
+            out.extend(r for r in batch if r.get("active"))
+            if len(batch) < 50:
+                break
+        return out
+
+    def lookup(self, full_name: str) -> dict | None:
+        st, j, _ = self.req("GET", f"/repos/lookup/{full_name}")
+        return j if st == 200 and isinstance(j, dict) else None
+
+    def pipelines(self, rid: int, events: str, branch: str | None = None, per_page: int = 50) -> list[dict]:
+        q = f"perPage={per_page}&event={events}"
+        if branch:
+            q += f"&branch={urllib.parse.quote(branch)}"
+        return self.get(f"/repos/{rid}/pipelines?{q}") or []
+
+    def inject(self, hook_url: str, event: str, guid: str, payload: dict) -> tuple[int, Any]:
+        """POST a GitHub webhook payload straight to Woodpecker's /api/hook (no edge, no GitHub)."""
+        u = urllib.parse.urlsplit(hook_url)
+        base = urllib.parse.urlsplit(self.cfg.wp_url)
+        url = urllib.parse.urlunsplit((base.scheme, base.netloc, u.path, u.query, ""))
+        hdr = {"Content-Type": "application/json", "X-GitHub-Event": event, "X-GitHub-Delivery": guid,
+               "User-Agent": "wp-reconciler (direct injection)"}
+        data = json.dumps(payload).encode()
+        if self.cfg.webhook_secret:
+            mac = hmac.new(self.cfg.webhook_secret.encode(), data, hashlib.sha256).hexdigest()
+            hdr["X-Hub-Signature-256"] = f"sha256={mac}"
+        st, _, b = http("POST", url, hdr, data, timeout=30)
+        try:
+            return st, json.loads(b) if b else None
+        except ValueError:
+            return st, b.decode(errors="replace")[:200]
+
+    def manual(self, rid: int, branch: str) -> tuple[int, Any]:
+        st, j, h = self.req("POST", f"/repos/{rid}/pipelines",
+                            {"branch": branch, "variables": {"CI_RECONCILED": "1"}})
+        return st, j
+
+
+# ----------------------------------------------------------------------------
+# metrics
+# ----------------------------------------------------------------------------
+class Metrics:
+    """Gauges are rebuilt every tick; counters persist in the state file."""
+
+    HELP = {
+        "wp_reconciler_up": ("gauge", "1 while the reconciler loop is running (written every tick)."),
+        "wp_reconciler_last_tick_timestamp_seconds": ("gauge", "End of the last tick (loop heartbeat)."),
+        "wp_reconciler_last_success_timestamp_seconds": ("gauge", "End of the last tick that read GitHub and Woodpecker for every repo."),
+        "wp_reconciler_tick_duration_seconds": ("gauge", "Duration of the last tick."),
+        "wp_reconciler_repos": ("gauge", "Repos reconciled (active in Woodpecker)."),
+        "wp_reconciler_github_up": ("gauge", "1 if the last tick could read GitHub."),
+        "wp_reconciler_woodpecker_up": ("gauge", "1 if the last tick could read the Woodpecker API."),
+        "wp_reconciler_peer_alive": ("gauge", "Secondary only: 1 if the primary's heartbeat is fresh."),
+        "wp_reconciler_missing_shas": ("gauge", "Expected (sha,event) items still without a pipeline past REDELIVER_AFTER."),
+        "wp_reconciler_missing_oldest_age_seconds": ("gauge", "Age of the oldest missing item (0 if none)."),
+        "wp_reconciler_missing_shas_by_repo": ("gauge", "Missing items per repo (only repos with any)."),
+        "wp_reconciler_stuck": ("gauge", "Items whose ladder is exhausted and still have no pipeline."),
+        "wp_reconciler_actions_total": ("counter", "Reconciler actions by kind and result."),
+        "wp_reconciler_resolved_total": ("counter", "Items that went missing past REDELIVER_AFTER and were then covered, by what covered them."),
+        "wp_reconciler_actions_24h": ("gauge", "Reconciler actions of the last 24 h by kind and result."),
+        "wp_reconciler_resolved_24h": ("gauge", "Items covered in the last 24 h after going missing, by what covered them."),
+        "wp_reconciler_token_mint_failures_total": ("counter", "GitHub App installation token mint failures (App auth only)."),
+        "wp_reconciler_errors_total": ("counter", "Per-repo tick errors (GitHub/Woodpecker reads)."),
+        "wp_reconciler_hook_missing": ("gauge", "1 if an active repo has no Woodpecker webhook (WOODPECKER_PUBLIC_WEBHOOK_URL)."),
+        "wp_reconciler_hook_inactive": ("gauge", "1 if the repo's Woodpecker webhook is disabled on GitHub."),
+        "wp_reconciler_lane_repo_inactive": ("gauge", "1 if the repo has .woodpecker/ on its default branch but is not active in Woodpecker."),
+        "wp_reconciler_repo_uncovered": ("gauge", "1 if a repo active in Woodpecker is not covered by the GitHub credential (HTTP 404); it is skipped, not counted as GitHub blindness."),
+        "wp_reconciler_github_rate_remaining": ("gauge", "GitHub API requests remaining in the window, per installation + resource."),
+        "wp_reconciler_github_rate_limit": ("gauge", "GitHub API window size, per installation + resource (webhook_deliveries is 500/h)."),
+        "wp_webhook_last_delivery_timestamp_seconds": ("gauge", "Newest webhook delivery GitHub attempted, per repo."),
+        "wp_webhook_deliveries_24h": ("gauge", "Webhook deliveries (unique GUIDs) of the last 24h, per repo."),
+        "wp_webhook_failed_deliveries_24h": ("gauge", "Deliveries of the last 24h whose first attempt failed (0 or >=400), per repo."),
+        "wp_webhook_failed_deliveries_1h": ("gauge", "Deliveries of the last hour whose first attempt failed, per repo."),
+        "wp_webhook_failed_redeliveries_1h": ("gauge", "Redelivery attempts of the last hour that failed (edge/Woodpecker still rejecting), per repo."),
+        "wp_webhook_unrecovered_deliveries_24h": ("gauge", "Deliveries of the last 24h with no 2xx attempt at all, per repo."),
+    }
+
+    def __init__(self, role: str):
+        self.role = role
+        self.gauges: dict[tuple[str, tuple], float] = {}
+        self.counters: dict[str, float] = {}
+
+    @staticmethod
+    def _key(labels: dict) -> tuple:
+        return tuple(sorted(labels.items()))
+
+    def set(self, name: str, labels: dict, v: float) -> None:
+        self.gauges[(name, self._key(labels))] = v
+
+    def inc(self, name: str, labels: dict, by: float = 1) -> None:
+        k = name + json.dumps(sorted(labels.items()))
+        self.counters[k] = self.counters.get(k, 0) + by
+
+    def render(self) -> str:
+        lines: list[str] = []
+        series: dict[str, list[str]] = {}
+
+        def fmt(name: str, labels: tuple, v: float) -> str:
+            lab = dict(labels)
+            lab["reconciler"] = self.role  # not "role": scrape targets often carry their own role label
+            inner = ",".join(f'{k}="{str(val).replace(chr(34), "")}"' for k, val in sorted(lab.items()))
+            # Never %g: it keeps 6 significant digits, so a unix timestamp (1.79139e+09) would be
+            # off by up to ~80 min (and could land in the future, faking a live heartbeat).
+            num = str(int(v)) if float(v).is_integer() else repr(float(v))
+            return f"{name}{{{inner}}} {num}"
+
+        for (name, labels), v in self.gauges.items():
+            series.setdefault(name, []).append(fmt(name, labels, v))
+        for k, v in self.counters.items():
+            name, lab = k.split("[", 1)
+            labels = tuple(tuple(x) for x in json.loads("[" + lab))
+            series.setdefault(name, []).append(fmt(name, labels, v))
+        for name in sorted(series):
+            typ, help_ = self.HELP.get(name, ("gauge", name))
+            lines.append(f"# HELP {name} {help_}")
+            lines.append(f"# TYPE {name} {typ}")
+            lines.extend(sorted(series[name]))
+        return "\n".join(lines) + "\n"
+
+
+# ----------------------------------------------------------------------------
+# reconciler
+# ----------------------------------------------------------------------------
+PUSH_EVENTS = ("push", "manual")
+PR_ACTIONS = ("opened", "synchronize", "reopened")
+
+
+class Reconciler:
+    def __init__(self, cfg: Cfg):
+        self.cfg = cfg
+        self.m = Metrics(cfg.role)
+        self.gh = GitHub(cfg, self.m)
+        self.wp = Woodpecker(cfg)
+        self.state_path = os.path.join(cfg.state_dir, f"reconciler-{cfg.role}.json")
+        self.state: dict[str, Any] = {"items": {}, "deliveries": {}, "counters": {}, "heads": {},
+                                      "filtered": {}, "last_sweep": 0, "last_discover": 0,
+                                      "lane_inactive": [], "health": {}, "health_updated": {}}
+        self.load()
+        self.m.counters = dict(self.state.get("counters", {}))
+        self.hooks: dict[str, tuple[float, dict | None]] = {}
+        self.dlog: dict[str, dict] = {}  # repo -> {"ts", "entries": {id: delivery}} (in memory)
+        self.actions_left = cfg.max_actions
+
+    def count(self, name: str, labels: dict) -> None:
+        """A counter increment that also lands in the 24 h event log (for the *_24h gauges)."""
+        self.m.inc(name, labels)
+        ev = self.state.setdefault("events", [])
+        ev.append([now(), name.replace("_total", "_24h"), sorted(labels.items())])
+        if len(ev) > 3000:
+            del ev[: len(ev) - 3000]
+
+    # -- persistence -----------------------------------------------------------
+    def load(self) -> None:
+        try:
+            with open(self.state_path, encoding="utf-8") as f:
+                self.state.update(json.load(f))
+        except (FileNotFoundError, ValueError):
+            pass
+
+    def save(self) -> None:
+        self.state["counters"] = self.m.counters
+        # bound the caches
+        d = self.state["deliveries"]
+        if len(d) > 5000:
+            for k in sorted(d, key=lambda k: d[k].get("ts", 0))[: len(d) - 4000]:
+                d.pop(k)
+        for repo, shas in list(self.state["filtered"].items()):
+            self.state["filtered"][repo] = shas[-300:]
+        os.makedirs(self.cfg.state_dir, exist_ok=True)
+        tmp = self.state_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(self.state, f)
+        os.replace(tmp, self.state_path)
+
+    def write_metrics(self) -> None:
+        os.makedirs(self.cfg.textfile_dir, exist_ok=True)
+        path = os.path.join(self.cfg.textfile_dir, f"wp-reconciler-{self.cfg.role}.prom")
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(self.m.render())
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+
+    # -- peer (secondary only) ------------------------------------------------
+    def peer_alive(self) -> bool:
+        if self.cfg.role == "primary" or not self.cfg.peer_metrics_url:
+            return False
+        try:
+            st, _, b = http("GET", self.cfg.peer_metrics_url, timeout=5)
+        except HttpError:
+            return False
+        if st != 200:
+            return False
+        for line in b.decode(errors="replace").splitlines():
+            if line.startswith("wp_reconciler_last_success_timestamp_seconds") and 'reconciler="primary"' in line:
+                try:
+                    return now() - float(line.rsplit(" ", 1)[1]) < self.cfg.peer_stale_after
+                except ValueError:
+                    return False
+        return False
+
+    # -- GitHub reads ------------------------------------------------------------
+    def is_wp_hook(self, url: str) -> bool:
+        u = urllib.parse.urlsplit(url)
+        if self.cfg.hook_host:
+            return u.netloc == self.cfg.hook_host
+        return u.path.rstrip("/").endswith("/api/hook")
+
+    def hook_for(self, repo: str, refresh: bool = False) -> dict | None:
+        ts, h = self.hooks.get(repo, (0.0, None))
+        if h is not None and now() - ts < (600 if refresh else 1800):
+            return h
+        hooks = self.gh.get(f"/repos/{repo}/hooks", repo=repo, etag=True)
+        h = next((x for x in hooks if self.is_wp_hook(x.get("config", {}).get("url") or "")), None)
+        self.hooks[repo] = (now(), h)
+        return h
+
+    def deliveries(self, repo: str, hook_id: int, max_age: int, force: bool = False) -> list[dict]:
+        """Delivery attempts (newest first) younger than max_age, from an incremental log.
+
+        GitHub's deliveries API has its own small budget (webhook_deliveries: 500 requests/h per
+        installation token), so page 1 is fetched conditionally (ETag; a 304 is free) at most every
+        50 s, and older pages only on a cold start or a burst of > 100 new deliveries.
+        """
+        dl = self.dlog.setdefault(repo, {"ts": 0.0, "entries": {}})
+        if force or now() - dl["ts"] >= 50:
+            url = f"{self.cfg.gh_api}/repos/{repo}/hooks/{hook_id}/deliveries?per_page=100"
+            st, j, h = self.gh.req("GET", url, repo=repo, etag=True)
+            if st not in (200, 304) or not isinstance(j, list):
+                raise HttpError(st, msg=f"deliveries {repo}: HTTP {st}")
+            if st == 200 or not dl["entries"]:
+                for page in range(4):
+                    for d in j:
+                        d["ts"] = iso_ts(d.get("delivered_at"))
+                    fresh = [d for d in j if str(d["id"]) not in dl["entries"]]
+                    for d in j:
+                        dl["entries"][str(d["id"])] = d
+                    if not j or len(fresh) < len(j) or now() - j[-1]["ts"] > 86400 or page == 3:
+                        break
+                    nxt = [x.split(";")[0].strip(" <>") for x in h.get("link", "").split(",") if 'rel="next"' in x]
+                    if not nxt:
+                        break
+                    st, j, h = self.gh.req("GET", nxt[0], repo=repo)
+                    if st != 200 or not isinstance(j, list):
+                        break
+            for k in [k for k, d in dl["entries"].items() if now() - d["ts"] > 86400]:
+                dl["entries"].pop(k)
+            dl["ts"] = now()
+        return sorted((d for d in dl["entries"].values() if now() - d["ts"] <= max_age),
+                      key=lambda d: (d["ts"], d["id"]), reverse=True)
+
+    def delivery_detail(self, repo: str, hook_id: int, did: int) -> dict:
+        """(event, action, sha, ref, deleted, pr) for one delivery; cached forever (immutable)."""
+        k = str(did)
+        if k in self.state["deliveries"]:
+            return self.state["deliveries"][k]
+        j = self.gh.get(f"/repos/{repo}/hooks/{hook_id}/deliveries/{did}", repo=repo)
+        p = (j.get("request") or {}).get("payload") or {}
+        ev = j.get("event")
+        info = {"event": ev, "action": j.get("action"), "ts": iso_ts(j.get("delivered_at")), "guid": j.get("guid")}
+        if ev == "push":
+            info.update(sha=p.get("after"), ref=p.get("ref"), deleted=bool(p.get("deleted")))
+        elif ev == "pull_request":
+            pr = p.get("pull_request") or {}
+            info.update(sha=(pr.get("head") or {}).get("sha"), pr=p.get("number") or pr.get("number"),
+                        ref=f"refs/pull/{p.get('number')}")
+        self.state["deliveries"][k] = info
+        return info
+
+    def delivery_payload(self, repo: str, hook_id: int, did: int) -> dict | None:
+        j = self.gh.get(f"/repos/{repo}/hooks/{hook_id}/deliveries/{did}", repo=repo)
+        return (j.get("request") or {}).get("payload")
+
+    def heads(self, inst: str, repos: list[dict]) -> dict[str, dict]:
+        """repo -> {default, head, prs: [{number, sha, updated}]} via one GraphQL call per 25 repos."""
+        out: dict[str, dict] = {}
+        for i in range(0, len(repos), 25):
+            chunk = repos[i: i + 25]
+            parts = []
+            for n, r in enumerate(chunk):
+                owner, name = r["full_name"].split("/", 1)
+                parts.append(
+                    f'r{n}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ '
+                    f'nameWithOwner defaultBranchRef {{ name target {{ oid ... on Commit {{ committedDate }} }} }} '
+                    f'pullRequests(states: OPEN, first: 50, orderBy: {{field: UPDATED_AT, direction: DESC}}) '
+                    f'{{ nodes {{ number headRefOid updatedAt baseRefName }} }} }}')
+            j = self.gh.graphql(inst, "query { " + " ".join(parts) + " }")
+            data = j.get("data") or {}
+            for n, r in enumerate(chunk):
+                node = data.get(f"r{n}")
+                if not node:
+                    continue
+                dbr = node.get("defaultBranchRef") or {}
+                out[r["full_name"]] = {
+                    "default": dbr.get("name") or r.get("default_branch") or "main",
+                    "head": (dbr.get("target") or {}).get("oid"),
+                    "head_at": iso_ts((dbr.get("target") or {}).get("committedDate")),
+                    "prs": [{"number": p["number"], "sha": p["headRefOid"], "updated": iso_ts(p["updatedAt"])}
+                            for p in ((node.get("pullRequests") or {}).get("nodes") or [])],
+                }
+        return out
+
+    # -- discovery -------------------------------------------------------------
+    def candidate_repos(self) -> list[tuple[str, str]]:
+        """(installation, full_name) of every unarchived repo the GitHub credential can see."""
+        out: list[tuple[str, str]] = []
+        if self.cfg.github_token:
+            for page in range(1, 30):
+                rs = self.gh.get(f"/user/repos?per_page=100&page={page}&affiliation=owner,collaborator,organization_member",
+                                 inst=TOKEN_INST) or []
+                out += [(TOKEN_INST, r["full_name"]) for r in rs if not r.get("archived") and not r.get("disabled")]
+                if len(rs) < 100:
+                    break
+            return out
+        for inst in self.gh.installations():
+            for page in range(1, 30):
+                j = self.gh.get(f"/installation/repositories?per_page=100&page={page}", inst=inst)
+                rs = j.get("repositories") or []
+                out += [(inst, r["full_name"]) for r in rs if not r.get("archived") and not r.get("disabled")]
+                if len(rs) < 100:
+                    break
+        return out
+
+    def discover_inactive_lane_repos(self, active: set[str], active_ids: set[str] | None = None) -> bool:
+        """Repos with .woodpecker/ that are not active in Woodpecker. Returns True when complete.
+
+        `active_ids` are the Woodpecker repos' forge_remote_id (the GitHub repo id). A repo
+        renamed or moved on GitHub keeps its old full_name in Woodpecker until it is repaired
+        or receives a hook, so a name-only comparison would report it inactive. Match on the
+        id as well.
+        """
+        active_ids = active_ids or set()
+        found: list[str] = []
+        by_inst: dict[str, list[str]] = {}
+        for inst, name in self.candidate_repos():
+            by_inst.setdefault(inst, []).append(name)
+        for inst, names in by_inst.items():
+            for i in range(0, len(names), 50):
+                chunk = names[i: i + 50]
+                q = " ".join(
+                    f'r{n}: repository(owner: {json.dumps(x.split("/")[0])}, name: {json.dumps(x.split("/")[1])}) '
+                    f'{{ nameWithOwner databaseId object(expression: "HEAD:.woodpecker") {{ __typename }} }}'
+                    for n, x in enumerate(chunk))
+                data = (self.gh.graphql(inst, "query { " + q + " }").get("data") or {})
+                for n, x in enumerate(chunk):
+                    node = data.get(f"r{n}") or {}
+                    if node.get("object") and x not in active and str(node.get("databaseId")) not in active_ids:
+                        found.append(x)
+        self.state["lane_inactive"] = sorted(set(found))
+        if self.state["lane_inactive"]:
+            log(f"repos with .woodpecker/ but NOT active in Woodpecker: {', '.join(self.state['lane_inactive'])}")
+        return True
+
+    # -- items -----------------------------------------------------------------
+    def item(self, repo: str, event: str, sha: str, first_seen: float, **kw: Any) -> dict:
+        key = f"{repo}|{event}|{sha}"
+        it = self.state["items"].get(key)
+        if it is None:
+            it = {"repo": repo, "event": event, "sha": sha, "first_seen": first_seen, "status": "open",
+                  "redeliver": [], "inject": [], "manual": [], "flagged": False}
+            self.state["items"][key] = it
+        else:
+            it["first_seen"] = min(it["first_seen"], first_seen)
+            if it["status"] == "superseded":  # back at a head / failed again: reopen
+                it["status"] = "open"
+        it.update({k: v for k, v in kw.items() if v is not None})
+        it["seen"] = now()
+        return it
+
+    def covered(self, repo: dict, it: dict, pls: dict[str, list[dict]], default: str) -> dict | None:
+        if it["event"] == "pull_request":
+            cand = pls.get("pull_request", [])
+        else:
+            branch = (it.get("ref") or f"refs/heads/{default}").removeprefix("refs/heads/")
+            key = "push" if branch == default else f"push:{branch}"
+            if key not in pls:  # a non-default branch (delivery item): fetch lazily
+                pls[key] = self.wp.pipelines(repo["id"], "push,manual", branch, 20)
+            cand = pls[key]
+        for p in cand:
+            if p.get("commit") == it["sha"] and p.get("event") in (PUSH_EVENTS if it["event"] == "push"
+                                                                    else ("pull_request",)):
+                return p
+        return None
+
+    def mark_filtered(self, name: str, it: dict) -> None:
+        self.state["filtered"].setdefault(name, []).append(f"{it['event']}:{it['sha']}")
+        it["status"] = "filtered"
+
+    def find_delivery(self, repo: str, hook: dict, it: dict, dels: list[dict]) -> tuple[dict | None, list[dict]]:
+        """The newest delivery for this item + all attempts of its GUID."""
+        want_ev = "push" if it["event"] == "push" else "pull_request"
+        guid_attempts: dict[str, list[dict]] = {}
+        for d in dels:
+            guid_attempts.setdefault(d["guid"], []).append(d)
+        # deliveries already span REDELIVER_MAX_AGE; details are cached forever (immutable)
+        oldest = 0.0
+        for d in dels:  # newest first
+            if d["ts"] < oldest:
+                break
+            if d.get("event") != want_ev or d.get("redelivery"):
+                continue
+            if want_ev == "pull_request" and d.get("action") not in PR_ACTIONS:
+                continue
+            info = self.delivery_detail(repo, hook["id"], d["id"])
+            if info.get("sha") != it["sha"] or info.get("deleted"):
+                continue
+            if want_ev == "push" and it.get("ref") and info.get("ref") != it["ref"]:
+                continue
+            return d, sorted(guid_attempts.get(d["guid"], []), key=lambda x: x["ts"])
+        return None, []
+
+    # -- actions ---------------------------------------------------------------
+    def act_ok(self) -> bool:
+        if self.actions_left <= 0:
+            return False
+        self.actions_left -= 1
+        return True
+
+    def redeliver(self, repo: str, hook: dict, d: dict, it: dict) -> None:
+        if self.cfg.dry_run:
+            log(f"DRY_RUN would redeliver {repo} {it['event']} {it['sha'][:8]} (delivery {d['id']})")
+            return
+        st, _, _ = self.gh.req("POST", f"/repos/{repo}/hooks/{hook['id']}/deliveries/{d['id']}/attempts", repo=repo)
+        ok = st in (200, 201, 202)
+        it["redeliver"].append(now())
+        self.count("wp_reconciler_actions_total", {"action": "redeliver", "result": "ok" if ok else "failed"})
+        log(f"redeliver {repo} {it['event']} {it['sha'][:8]} delivery {d['id']}: HTTP {st}")
+        self.dlog.get(repo, {})["ts"] = 0.0  # re-read next time
+
+    def synth_payload(self, repo: str, it: dict, heads: dict) -> tuple[str, dict] | None:
+        """Rebuild a webhook payload from the API when GitHub never attempted a delivery."""
+        rep = self.gh.get(f"/repos/{repo}", repo=repo)
+        if it["event"] == "pull_request":
+            pr = self.gh.get(f"/repos/{repo}/pulls/{it['pr']}", repo=repo)
+            if pr.get("state") != "open" or (pr.get("head") or {}).get("sha") != it["sha"]:
+                return None
+            return "pull_request", {"action": "synchronize", "number": pr["number"], "pull_request": pr,
+                                    "repository": rep, "sender": pr.get("user")}
+        c = self.gh.get(f"/repos/{repo}/commits/{it['sha']}", repo=repo)
+        prev = (heads.get("prev_head") if heads.get("prev_head") != it["sha"] else None) or \
+            ((c.get("parents") or [{}])[0].get("sha") or "")
+        author = c.get("author") or {}
+        commit = c.get("commit") or {}
+        branch = (it.get("ref") or "refs/heads/main").removeprefix("refs/heads/")
+        # A push event's `repository` is go-github's PushEventRepository (organization is a login
+        # string there, an object in the REST repo): keep the fields Woodpecker reads.
+        push_repo = {k: rep.get(k) for k in ("id", "node_id", "name", "full_name", "owner", "private", "html_url",
+                                              "description", "fork", "url", "clone_url", "ssh_url", "git_url",
+                                              "default_branch", "visibility", "archived")}
+        push_repo["owner"] = {k: (rep.get("owner") or {}).get(k) for k in ("login", "id", "type", "avatar_url")}
+        return "push", {
+            "ref": it.get("ref") or f"refs/heads/{branch}", "before": prev, "after": it["sha"],
+            "created": False, "deleted": False, "forced": False,
+            "head_commit": {"id": it["sha"], "url": c.get("html_url"), "message": commit.get("message", ""),
+                            "timestamp": (commit.get("committer") or {}).get("date"),
+                            "author": {"name": (commit.get("author") or {}).get("name"),
+                                       "email": (commit.get("author") or {}).get("email"),
+                                       "username": author.get("login")}},
+            "repository": push_repo, "sender": author or {"login": "wp-reconciler"},
+            "pusher": {"name": author.get("login") or "wp-reconciler"},
+        }
+
+    def inject(self, repo: str, hook: dict, d: dict | None, it: dict, heads: dict) -> str:
+        """Returns 'created' | 'filtered' | 'pending' | 'failed' | 'error' (transport)."""
+        if d is not None:
+            payload = self.delivery_payload(repo, hook["id"], d["id"])
+            ev, guid, src = d["event"], d["guid"], "delivery"
+        else:
+            built = self.synth_payload(repo, it, heads)
+            if built is None:
+                it["status"] = "superseded"
+                return "filtered"
+            ev, payload = built
+            guid, src = f"wp-reconciler-{int(now())}", "rebuilt"
+        if not payload:
+            return "failed"
+        if self.cfg.dry_run:
+            log(f"DRY_RUN would inject {repo} {ev} {it['sha'][:8]} ({src} payload)")
+            return "pending"
+        try:
+            st, body = self.wp.inject(hook["config"]["url"], ev, guid, payload)
+        except HttpError as e:
+            self.count("wp_reconciler_actions_total", {"action": "inject", "result": "unreachable"})
+            log(f"inject {repo} {ev} {it['sha'][:8]}: Woodpecker unreachable ({e})")
+            return "error"
+        it["inject"].append(now())
+        if st == 200 and isinstance(body, dict) and body.get("number"):
+            res, out = "ok", "created"
+            log(f"inject {repo} {ev} {it['sha'][:8]} ({src} payload): pipeline #{body['number']}")
+        elif st in (200, 204):
+            res, out = "filtered", "filtered"
+            log(f"inject {repo} {ev} {it['sha'][:8]} ({src} payload): Woodpecker filtered/ignored it (HTTP {st})")
+        elif st == 202:
+            res, out = "ok", "pending"
+            log(f"inject {repo} {ev} {it['sha'][:8]} ({src} payload): accepted (202), creating in background")
+        elif st >= 500:
+            it["inject"].pop()
+            res, out = "unreachable", "error"
+            log(f"inject {repo} {ev} {it['sha'][:8]}: HTTP {st} (Woodpecker unhealthy; retry next tick)")
+        else:
+            res, out = "failed", "failed"
+            log(f"inject {repo} {ev} {it['sha'][:8]} ({src} payload): HTTP {st} {str(body)[:120]}")
+        self.count("wp_reconciler_actions_total", {"action": "inject", "result": res})
+        return out
+
+    def manual(self, repo: dict, it: dict, branch: str) -> str:
+        if self.cfg.dry_run:
+            log(f"DRY_RUN would create manual pipeline {repo['full_name']}@{branch} for {it['sha'][:8]}")
+            return "pending"
+        try:
+            st, body = self.wp.manual(repo["id"], branch)
+        except HttpError as e:
+            log(f"manual {repo['full_name']}: Woodpecker unreachable ({e})")
+            return "error"
+        it["manual"].append(now())
+        if st == 200:
+            self.count("wp_reconciler_actions_total", {"action": "manual", "result": "ok"})
+            log(f"manual pipeline {repo['full_name']}@{branch} #{(body or {}).get('number')} for {it['sha'][:8]}")
+            return "created"
+        if st == 204:
+            self.count("wp_reconciler_actions_total", {"action": "manual", "result": "filtered"})
+            return "filtered"
+        self.count("wp_reconciler_actions_total", {"action": "manual", "result": "failed"})
+        log(f"manual pipeline {repo['full_name']}@{branch}: HTTP {st}")
+        return "failed"
+
+    # -- the ladder ------------------------------------------------------------
+    def step(self, repo: dict, it: dict, pls: dict, heads: dict, delay: int) -> None:
+        name = repo["full_name"]
+        t = now()
+        age = t - it["first_seen"]
+        if it["status"] != "open":
+            return
+        p = self.covered(repo, it, pls, heads.get("default") or "main")
+        if p is not None:
+            if it["flagged"]:
+                by = "inject" if it["inject"] else "redeliver" if it["redeliver"] else \
+                    "manual" if it["manual"] else "webhook"
+                self.count("wp_reconciler_resolved_total", {"by": by})
+                log(f"covered {name} {it['event']} {it['sha'][:8]} by pipeline #{p.get('number')} "
+                    f"({p.get('event')}, after {int(age)}s, via {by})")
+            it["status"] = "covered"
+            return
+        if f"{it['event']}:{it['sha']}" in self.state["filtered"].get(name, []):
+            it["status"] = "filtered"
+            return
+        if age < self.cfg.redeliver_after + delay:
+            return
+        it["flagged"] = True
+        hook = self.hook_for(name)
+        if hook is None:
+            d, attempts = None, []
+        else:
+            dels = self.deliveries(name, hook["id"], self.cfg.redeliver_max_age)
+            d, attempts = self.find_delivery(name, hook, it, dels)
+        if attempts:
+            if any(200 <= a["status_code"] < 300 and a["status_code"] != 202 for a in attempts):
+                # Woodpecker answered synchronously: it built it (pipeline beyond our window) or
+                # filtered/ignored it. Either way there is nothing to build.
+                self.mark_filtered(name, it)
+                self.count("wp_reconciler_resolved_total", {"by": "filtered"})
+                log(f"{name} {it['event']} {it['sha'][:8]}: Woodpecker answered a delivery synchronously "
+                    f"(built or filtered); nothing to do")
+                return
+            last = attempts[-1]
+            if last["status_code"] == 202 and t - last["ts"] < self.cfg.accepted_grace:
+                return  # Woodpecker is still creating it in the background
+        # 1. GitHub redelivery (once, then once more 2 min later if the first attempt failed)
+        recent_redelivery = any(a.get("redelivery") and t - a["ts"] < 120 for a in attempts)
+        if d is not None and len(it["redeliver"]) < 2 and not recent_redelivery and \
+                (not it["redeliver"] or t - it["redeliver"][-1] >= 120) and not it["inject"]:
+            if self.act_ok():
+                self.redeliver(name, hook, d, it)
+            return
+        # 2. direct injection -- but never while a redelivery's outcome is still unknown:
+        # GitHub lists an attempt only once it finished, and a redelivery that reaches
+        # Woodpecker makes the pipeline itself (injecting too would build it twice).
+        redelivery_failed = bool(attempts) and attempts[-1].get("redelivery") and \
+            (attempts[-1]["status_code"] == 0 or attempts[-1]["status_code"] >= 400)
+        if it["redeliver"] and not redelivery_failed and t - it["redeliver"][-1] < self.cfg.redelivery_wait:
+            return
+        direct_due = age >= self.cfg.direct_after + delay or (redelivery_failed and t - attempts[-1]["ts"] >= 20)
+        if hook is not None and self.cfg.direct_inject and direct_due and len(it["inject"]) < 3 and not it.get("inject_failed") and \
+                (not it["inject"] or t - it["inject"][-1] >= self.cfg.accepted_grace):
+            if self.act_ok():
+                res = self.inject(name, hook, d, it, heads)
+                if res == "filtered" and it["status"] == "open":
+                    self.mark_filtered(name, it)
+                    self.count("wp_reconciler_resolved_total", {"by": "filtered"})
+                elif res == "created":
+                    it["status"] = "covered"
+                    self.count("wp_reconciler_resolved_total", {"by": "inject"})
+                elif res == "failed":
+                    it["inject_failed"] = True
+            return
+        # 3. manual pipeline (default branch head only)
+        is_head = it["event"] == "push" and it["sha"] == heads.get("head") and \
+            it.get("ref") == f"refs/heads/{heads.get('default')}"
+        inject_exhausted = hook is None or not self.cfg.direct_inject or len(it["inject"]) >= 3 or bool(it.get("inject_failed"))
+        if is_head and age >= self.cfg.manual_after + delay and not it["manual"] and inject_exhausted:
+            if self.act_ok():
+                res = self.manual(repo, it, heads["default"])
+                if res == "filtered":
+                    self.mark_filtered(name, it)
+                    self.count("wp_reconciler_resolved_total", {"by": "filtered"})
+                elif res == "created":
+                    it["status"] = "covered"
+                    self.count("wp_reconciler_resolved_total", {"by": "manual"})
+
+    # -- one tick --------------------------------------------------------------
+    def tick(self) -> None:
+        t0 = now()
+        self.actions_left = self.cfg.max_actions
+        m = self.m
+        m.gauges.clear()
+        ok_gh = ok_wp = True
+        deadline = t0 + self.cfg.tick_budget
+
+        # repos: everything active in Woodpecker (+ explicit extras)
+        try:
+            repos = self.wp.active_repos()
+        except HttpError as e:
+            log(f"Woodpecker API unreachable: {e}; no actions this tick")
+            repos, ok_wp = [], False
+        names = {r["full_name"] for r in repos}
+        if ok_wp:
+            for extra in self.cfg.extra_repos:
+                if extra in names:
+                    continue
+                try:
+                    rr = self.wp.lookup(extra)
+                except HttpError:
+                    rr = None
+                if rr and rr.get("active"):
+                    repos.append(rr)
+                    names.add(extra)
+        if ok_wp:
+            # A rename/deactivation makes old names unresolvable. Rediscover current
+            # heads under the active name instead of keeping orphan items "missing".
+            # An API outage is NOT evidence of removal: keep items until inventory succeeds.
+            for key, it in list(self.state["items"].items()):
+                if it["repo"] not in names:
+                    self.state["items"].pop(key)
+        for extra in self.cfg.extra_repos:
+            if extra not in names and ok_wp:
+                log(f"RECONCILER_EXTRA_REPOS lists {extra} but it is not active in Woodpecker; skipped")
+        m.set("wp_reconciler_repos", {}, len(repos))
+
+        alive = self.peer_alive()
+        if self.cfg.role != "primary":
+            m.set("wp_reconciler_peer_alive", {}, 1 if alive else 0)
+        delay = self.cfg.secondary_delay if (self.cfg.role != "primary" and alive) else 0
+
+        # delivery sweep: round-robin, each repo every SWEEP_INTERVAL, spread over the ticks
+        swept = self.state.setdefault("swept", {})
+        due = sorted((n for n in names if t0 - swept.get(n, 0) >= self.cfg.sweep_interval),
+                     key=lambda n: swept.get(n, 0))
+        per_tick = math.ceil(len(names) * self.cfg.interval / max(self.cfg.sweep_interval, 1)) + 1
+        sweep_now = set(due[:per_tick])
+        owns_sweeps = self.cfg.role == "primary" or not alive
+        if not owns_sweeps:
+            sweep_now = set()  # the primary owns sweeps + webhook health while it is alive
+        discover_due = t0 - self.state.get("last_discover", 0) >= self.cfg.discover_interval
+        if ok_wp and discover_due and self.cfg.role == "primary" and \
+                t0 >= self.state.get("lane_discover_retry_after", 0):
+            # A failed discovery retries after RECONCILER_DISCOVER_RETRY_INTERVAL, not every tick.
+            self.state["lane_discover_retry_after"] = t0 + min(
+                self.cfg.discover_retry_interval, self.cfg.discover_interval)
+            try:
+                if self.discover_inactive_lane_repos(names, {str(r["forge_remote_id"]) for r in repos
+                                                             if r.get("forge_remote_id")}):
+                    self.state["last_discover"] = t0
+                    self.state["lane_discover_retry_after"] = 0
+            except (HttpError, KeyError, ValueError, AttributeError) as e:
+                log(f"lane-repo discovery failed: {e}")
+        for r in self.state.get("lane_inactive", []):
+            m.set("wp_reconciler_lane_repo_inactive", {"repo": r}, 1)
+
+        by_inst: dict[str, list[dict]] = {}
+        for r in repos:
+            try:
+                by_inst.setdefault(self.gh.installation_for(r["full_name"]), []).append(r)
+            except HttpError as e:
+                if e.status == 404:
+                    # The credential does not cover this repo (e.g. moved to an org the App is
+                    # not installed in). One such repo must not keep the whole reconciler
+                    # "blind": skip it and surface it per repo instead.
+                    m.set("wp_reconciler_repo_uncovered", {"repo": r["full_name"]}, 1)
+                    log(f"{e}; skipped")
+                    continue
+                ok_gh = False
+                m.inc("wp_reconciler_errors_total", {"stage": "installation"})
+                log(str(e))
+        heads: dict[str, dict] = {}
+        for inst, rs in by_inst.items():
+            try:
+                heads.update(self.heads(inst, rs))
+            except (HttpError, KeyError, ValueError) as e:
+                ok_gh = False
+                m.inc("wp_reconciler_errors_total", {"stage": "heads"})
+                log(f"GitHub heads (installation {inst}) failed: {e}")
+
+        def fetch(r: dict) -> tuple[str, Any]:
+            h = heads.get(r["full_name"])
+            if h is None:
+                return r["full_name"], None
+            try:
+                return r["full_name"], {
+                    "push": self.wp.pipelines(r["id"], "push,manual", h["default"], 30),
+                    "pull_request": self.wp.pipelines(r["id"], "pull_request", None, 50)}
+            except HttpError as e:
+                return r["full_name"], e
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            prefetched = dict(pool.map(fetch, repos))
+
+        open_keys: set[str] = set()
+        processed: set[str] = set()
+        for r in repos:
+            sd_notify("WATCHDOG=1")
+            name = r["full_name"]
+            if now() > deadline:
+                log(f"tick budget exhausted before {name}; continuing next tick")
+                ok_gh = False
+                break
+            h = heads.get(name)
+            if h is None:
+                continue
+            pls = prefetched.get(name)
+            if isinstance(pls, HttpError) or pls is None:
+                e = pls
+                ok_wp = False
+                m.inc("wp_reconciler_errors_total", {"stage": "woodpecker"})
+                log(f"Woodpecker pipelines {name}: {e}")
+                continue
+            try:
+                self.reconcile_repo(r, h, pls, name in sweep_now, delay, open_keys)
+                processed.add(name)
+                if name in sweep_now:
+                    swept[name] = t0
+            except HttpError as e:
+                ok_gh = False
+                m.inc("wp_reconciler_errors_total", {"stage": "github"})
+                log(f"{name}: {e}")
+            except Exception as e:  # noqa: BLE001 -- one repo never stops the others
+                m.inc("wp_reconciler_errors_total", {"stage": "internal"})
+                log(f"{name}: internal error {e!r}\n{traceback.format_exc()}")
+
+
+        # gauges over items; expire old ones
+        missing = stuck = 0
+        oldest = 0.0
+        for key in list(self.state["items"]):
+            it = self.state["items"][key]
+            age = now() - it["first_seen"]
+            if it["status"] != "open":
+                if now() - it.get("seen", 0) > 86400:
+                    self.state["items"].pop(key)
+                continue
+            if it["repo"] in processed and key not in open_keys:
+                # No longer expected (PR closed, head moved, delivery aged out): never "missing".
+                # Kept open for 15 min in case GitHub's listing was only momentarily incomplete.
+                if now() - it.get("seen", 0) > 900:
+                    it["status"] = "superseded"
+                continue
+            if age >= self.cfg.redeliver_after + 60:
+                missing += 1
+                oldest = max(oldest, age)
+                m.set("wp_reconciler_missing_shas_by_repo", {"repo": it["repo"]},
+                      m.gauges.get(("wp_reconciler_missing_shas_by_repo", (("repo", it["repo"]),)), 0) + 1)
+            if age >= self.cfg.stuck_after:
+                stuck += 1
+        m.set("wp_reconciler_missing_shas", {}, missing)
+        m.set("wp_reconciler_missing_oldest_age_seconds", {}, int(oldest))
+        m.set("wp_reconciler_stuck", {}, stuck)
+        events = [e for e in self.state.get("events", []) if now() - e[0] < 86400]
+        self.state["events"] = events
+        for kind in ("redeliver", "inject", "manual"):
+            for res in ("ok", "filtered", "failed", "unreachable"):
+                n = sum(1 for e in events if e[1] == "wp_reconciler_actions_24h" and
+                        dict(map(tuple, e[2])) == {"action": kind, "result": res})
+                m.set("wp_reconciler_actions_24h", {"action": kind, "result": res}, n)
+        for by in ("webhook", "redeliver", "inject", "manual", "filtered"):
+            n = sum(1 for e in events if e[1] == "wp_reconciler_resolved_24h" and dict(map(tuple, e[2])) == {"by": by})
+            m.set("wp_reconciler_resolved_24h", {"by": by}, n)
+        health_now = now()
+        for name, hs in self.state.get("health", {}).items():
+            observed = self.state["health_updated"].get(name)
+            # Scheduler timestamps (swept) can advance without an observation when
+            # API budget is low. Only successful health reads refresh this TTL.
+            # Legacy snapshots have no observation time and must wait for a new sweep.
+            if owns_sweeps and name in names and observed is not None and \
+                    0 <= health_now - observed <= 2 * self.cfg.sweep_interval:
+                for k, v in hs.items():
+                    m.set(k, {"repo": name}, v)
+        for k, v in self.gh.rate.items():
+            inst, res = k.split("|", 1)
+            m.set("wp_reconciler_github_rate_remaining", {"installation": inst, "resource": res}, v)
+            if k in self.gh.limit:
+                m.set("wp_reconciler_github_rate_limit", {"installation": inst, "resource": res}, self.gh.limit[k])
+        t1 = now()
+        m.set("wp_reconciler_up", {}, 1)
+        m.set("wp_reconciler_github_up", {}, 1 if ok_gh else 0)
+        m.set("wp_reconciler_woodpecker_up", {}, 1 if ok_wp else 0)
+        m.set("wp_reconciler_tick_duration_seconds", {}, round(t1 - t0, 2))
+        m.set("wp_reconciler_last_tick_timestamp_seconds", {}, int(t1))
+        if ok_gh and ok_wp:
+            self.state["last_success"] = int(t1)
+        m.set("wp_reconciler_last_success_timestamp_seconds", {}, self.state.get("last_success", 0))
+        self.save()
+        self.write_metrics()
+
+    def reconcile_repo(self, r: dict, h: dict, pls: dict, sweep_due: bool, delay: int, open_keys: set[str]) -> None:
+        name = r["full_name"]
+        t = now()
+        heads_state = self.state["heads"].setdefault(name, {})
+        if h.get("head") and heads_state.get("head") != h["head"]:
+            heads_state["prev_head"] = heads_state.get("head")
+            heads_state["head"] = h["head"]
+        ctx = {**h, "prev_head": heads_state.get("prev_head")}
+        items: list[dict] = []
+        # First sighting is at most one tick after the push: date it back to the commit / PR update
+        # time when that is within the last tick (never earlier, or a slow webhook would look lost).
+        floor = t - self.cfg.interval
+        if h.get("head"):
+            it = self.item(name, "push", h["head"], min(t, max(h.get("head_at") or t, floor)),
+                           ref=f"refs/heads/{h['default']}", kind="head")
+            items.append(it)
+        open_prs = {p["number"]: p for p in h["prs"]}
+        for p in h["prs"]:
+            if t - p["updated"] > self.cfg.pr_max_age:
+                continue
+            items.append(self.item(name, "pull_request", p["sha"], min(t, max(p["updated"], floor)),
+                                   pr=p["number"], kind="pr"))
+
+        hook = None
+        if sweep_due and not self.gh.low_on_budget():
+            hook = self.hook_for(name, refresh=True)
+            self.sweep_deliveries(name, hook, open_prs, h, items)
+        stepped: set[str] = set()
+        for it in items:
+            key = f"{name}|{it['event']}|{it['sha']}"
+            open_keys.add(key)
+            if key not in stepped:
+                stepped.add(key)
+                self.step(r, it, pls, ctx, delay)
+        # carried-over items from earlier sweeps (failed deliveries not at a head)
+        for key, it in self.state["items"].items():
+            if it["repo"] == name and it["status"] == "open" and it.get("kind") == "delivery":
+                if t - it.get("seen", 0) < 900 and key not in stepped:
+                    stepped.add(key)
+                    open_keys.add(key)
+                    self.step(r, it, pls, ctx, delay)
+
+    def sweep_deliveries(self, name: str, hook: dict | None, open_prs: dict, h: dict, items: list[dict]) -> None:
+        """Every SWEEP_INTERVAL: webhook health + items for failed / 202-only deliveries."""
+        if hook is None:
+            self.state["health"][name] = {"wp_reconciler_hook_missing": 1}
+            self.state["health_updated"][name] = now()
+            return
+        health: dict[str, float] = {"wp_reconciler_hook_missing": 0,
+                                    "wp_reconciler_hook_inactive": 0 if hook.get("active", True) else 1}
+        dels = self.deliveries(name, hook["id"], 86400, force=True)
+        by_guid: dict[str, list[dict]] = {}
+        for d in dels:
+            by_guid.setdefault(d["guid"], []).append(d)
+        failed = unrecovered = failed_1h = redeliv_failed_1h = 0
+        bad = lambda a: a["status_code"] == 0 or a["status_code"] >= 400  # noqa: E731
+        for guid, atts in by_guid.items():
+            atts.sort(key=lambda a: a["ts"])
+            first = atts[0]
+            if bad(first):
+                failed += 1
+                if now() - first["ts"] < 3600:
+                    failed_1h += 1
+            if not any(200 <= a["status_code"] < 300 for a in atts):
+                unrecovered += 1
+            redeliv_failed_1h += sum(1 for a in atts if a.get("redelivery") and bad(a) and now() - a["ts"] < 3600)
+        health["wp_webhook_deliveries_24h"] = len(by_guid)
+        health["wp_webhook_failed_deliveries_24h"] = failed
+        health["wp_webhook_unrecovered_deliveries_24h"] = unrecovered
+        health["wp_webhook_failed_deliveries_1h"] = failed_1h
+        health["wp_webhook_failed_redeliveries_1h"] = redeliv_failed_1h
+        if dels:
+            health["wp_webhook_last_delivery_timestamp_seconds"] = int(max(d["ts"] for d in dels))
+        elif "wp_webhook_last_delivery_timestamp_seconds" in self.state["health"].get(name, {}):
+            health["wp_webhook_last_delivery_timestamp_seconds"] = \
+                self.state["health"][name]["wp_webhook_last_delivery_timestamp_seconds"]
+        self.state["health"][name] = health
+        self.state["health_updated"][name] = now()
+        # failed / 202-only push + PR deliveries younger than REDELIVER_MAX_AGE become items
+        t = now()
+        for guid, atts in by_guid.items():
+            first = atts[0]
+            if t - first["ts"] > self.cfg.redeliver_max_age:
+                continue
+            if first.get("event") not in ("push", "pull_request"):
+                continue
+            if first.get("event") == "pull_request" and first.get("action") not in PR_ACTIONS:
+                continue
+            if any(200 <= a["status_code"] < 300 and a["status_code"] != 202 for a in atts):
+                continue
+            if all(a["status_code"] == 202 for a in atts) and t - atts[-1]["ts"] < self.cfg.accepted_grace:
+                continue
+            info = self.delivery_detail(name, hook["id"], first["id"])
+            sha = info.get("sha")
+            if not sha or info.get("deleted"):
+                continue
+            if info["event"] == "pull_request":
+                pr = open_prs.get(info.get("pr"))
+                if pr is None or pr["sha"] != sha:
+                    continue  # PR closed or moved on: its current head is reconciled anyway
+                items.append(self.item(name, "pull_request", sha, first["ts"], pr=info.get("pr"), kind="pr"))
+            else:
+                ref = info.get("ref") or ""
+                if ref.startswith("refs/tags/"):
+                    continue  # tags are not reconciled; nothing to recover
+                items.append(self.item(name, "push", sha, first["ts"], ref=ref,
+                                       kind="head" if sha == h.get("head") else "delivery"))
+
+
+# ----------------------------------------------------------------------------
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--config", action="append",
+                    help="env file(s); default /etc/roadrunner/roadrunner.env + /etc/roadrunner/secrets.env")
+    ap.add_argument("--once", action="store_true", help="run one tick and exit")
+    ap.add_argument("--status", action="store_true", help="print open/flagged items and exit")
+    ap.add_argument("--dry-run", action="store_true", help="log actions instead of taking them")
+    args = ap.parse_args()
+    paths = args.config or (os.environ.get("RECONCILER_CONFIG", "").split() or DEFAULT_CONFIG)
+    try:
+        cfg = Cfg(load_env_files(paths))
+    except ValueError as e:
+        print(f"wp-reconciler: {e}", file=sys.stderr)
+        return 2
+    cfg.dry_run = cfg.dry_run or args.dry_run
+    if not cfg.github_token and not cfg.app_id:
+        print("wp-reconciler: set GITHUB_TOKEN (or GITHUB_TOKEN_FILE) or GITHUB_APP_ID", file=sys.stderr)
+        return 2
+    if not cfg.wp_token:
+        print("wp-reconciler: set WOODPECKER_TOKEN (or WOODPECKER_TOKEN_FILE)", file=sys.stderr)
+        return 2
+    os.makedirs(cfg.state_dir, exist_ok=True)
+    rec = Reconciler(cfg)
+    if args.status:
+        for it in rec.state["items"].values():
+            if it["status"] == "open" or it.get("flagged"):
+                print(json.dumps({k: it.get(k) for k in ("repo", "event", "sha", "status", "first_seen", "redeliver",
+                                                         "inject", "manual", "pr", "ref")}))
+        return 0
+    if args.once:
+        rec.tick()
+        return 0
+    log(f"started role={cfg.role} woodpecker={cfg.wp_url} interval={cfg.interval}s "
+        f"github_auth={'token' if cfg.github_token else 'app'} dry_run={cfg.dry_run}")
+    sd_notify("READY=1")
+    while True:
+        t0 = now()
+        try:
+            rec.tick()
+        except Exception as e:  # noqa: BLE001 -- the loop must survive anything; systemd restarts on hang
+            log(f"tick failed: {e!r}\n{traceback.format_exc()}")
+        sd_notify("WATCHDOG=1")
+        sd_notify(f"STATUS=last tick {time.strftime('%H:%M:%S', time.gmtime())}Z")
+        time.sleep(max(5.0, cfg.interval - (now() - t0)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

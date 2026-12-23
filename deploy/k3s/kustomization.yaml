@@ -1,0 +1,20 @@
+# Roadrunner on K3s. Render with: kubectl kustomize deploy/k3s
+# deploy/k3s/install.sh applies this through a generated overlay (deploy/k3s.generated/) that sets
+# hostnames, images, TLS and the engine config from your .env.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: roadrunner
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: roadrunner
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - woodpecker-server.yaml
+  - dagger-engine.yaml
+  - woodpecker-agent.yaml
+  - console.yaml
+  - reconciler.yaml
+  - ingress.yaml

@@ -1,0 +1,57 @@
+# Traefik (built into K3s) routes three hostnames. install.sh replaces the example.com
+# names with ROADRUNNER_HOST, WOODPECKER_HOST and WEBHOOK_HOST, adds TLS when
+# CERT_MANAGER_ISSUER is set, and drops the webhook Ingress when WEBHOOK_HOST is empty.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: roadrunner-console
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ci.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: roadrunner-console
+                port:
+                  name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: woodpecker
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: woodpecker.ci.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: woodpecker-server
+                port:
+                  name: http
+---
+# Public webhook host: only /api/hook reaches Woodpecker. Every other path is a 404.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: woodpecker-webhook
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hooks.ci.example.com
+      http:
+        paths:
+          - path: /api/hook
+            pathType: Exact
+            backend:
+              service:
+                name: woodpecker-server
+                port:
+                  name: http

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/woodpecker-agent@.service on a Roadrunner engine host.
+# One unit per worker: systemctl enable --now woodpecker-agent@1 woodpecker-agent@2 ...
+# Local backend: steps run on the host and reach the Dagger engines through ci-dagger.
+#
+# Shared settings come from /etc/roadrunner/roadrunner.env (WOODPECKER_SERVER,
+# WOODPECKER_MAX_WORKFLOWS, WOODPECKER_FILTER_LABELS, ...) and secrets.env
+# (WOODPECKER_AGENT_SECRET). /etc/roadrunner/agent-<n>.env, if present, overrides
+# them for one worker. Each worker keeps its own agent id file.
+[Unit]
+Description=Woodpecker CI agent %i (Roadrunner, local backend)
+After=network-online.target dagger-engine.service
+Wants=network-online.target dagger-engine.service
+
+[Service]
+Type=simple
+User=roadrunner
+Group=roadrunner
+SupplementaryGroups=dagger
+Environment=WOODPECKER_BACKEND=local
+Environment=WOODPECKER_HOSTNAME=%H-%i
+Environment=WOODPECKER_AGENT_CONFIG_FILE=/var/lib/roadrunner/agent-%i.conf
+Environment=WOODPECKER_BACKEND_LOCAL_TEMP_DIR=/var/lib/roadrunner/work
+Environment=PATH=/opt/roadrunner/engine:/opt/roadrunner/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=/etc/roadrunner/roadrunner.env
+EnvironmentFile=/etc/roadrunner/secrets.env
+EnvironmentFile=-/etc/roadrunner/agent-%i.env
+ExecStartPre=+/usr/bin/install -d -m 0750 -o roadrunner -g roadrunner /var/lib/roadrunner/work
+ExecStart=/usr/local/bin/woodpecker-agent
+WorkingDirectory=/var/lib/roadrunner
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

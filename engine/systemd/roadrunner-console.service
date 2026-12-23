@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/roadrunner-console.service: the Roadrunner console (FastAPI backend
+# serving the built frontend from console/frontend/dist, or STATIC_DIR).
+# Install: the repo at /opt/roadrunner, a virtualenv at console/backend/.venv
+# (cd /opt/roadrunner/console/backend && uv sync --no-dev), the frontend built.
+# Settings: /etc/roadrunner/roadrunner.env and secrets.env (DATABASE_URL, WOODPECKER_*,
+# ...). ROADRUNNER_CONSOLE_HOST / ROADRUNNER_CONSOLE_PORT pick the listen address
+# (default 127.0.0.1:8080; put a TLS reverse proxy in front).
+[Unit]
+Description=Roadrunner console
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=roadrunner
+Group=roadrunner
+Environment=ROADRUNNER_CONSOLE_HOST=127.0.0.1
+Environment=ROADRUNNER_CONSOLE_PORT=8080
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/roadrunner/roadrunner.env
+EnvironmentFile=/etc/roadrunner/secrets.env
+WorkingDirectory=/opt/roadrunner/console/backend
+ExecStart=/opt/roadrunner/console/backend/.venv/bin/python -m uvicorn app.main:app \
+  --host ${ROADRUNNER_CONSOLE_HOST} --port ${ROADRUNNER_CONSOLE_PORT} --proxy-headers
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=roadrunner/console
+
+[Install]
+WantedBy=multi-user.target

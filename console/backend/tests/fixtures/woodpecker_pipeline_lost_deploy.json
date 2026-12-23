@@ -1,0 +1,92 @@
+{
+  "id": 226,
+  "number": 6,
+  "status": "running",
+  "event": "push",
+  "commit": "576c3bb17cb7e527c5cabd0ccb35dd755d0e912f",
+  "branch": "main",
+  "created": 1791337313,
+  "started": 1791337319,
+  "finished": 0,
+  "workflows": [
+    {
+      "id": 140,
+      "pid": 1,
+      "name": "ci",
+      "state": "success",
+      "started": 1791337319,
+      "finished": 1791337618,
+      "agent_id": 1,
+      "error": null,
+      "children": [
+        {
+          "id": 377,
+          "pid": 3,
+          "ppid": 1,
+          "name": "clone",
+          "state": "success",
+          "type": "clone",
+          "started": 1791337321,
+          "finished": 1791337325,
+          "exit_code": 0
+        },
+        {
+          "id": 378,
+          "pid": 4,
+          "ppid": 1,
+          "name": "backend",
+          "state": "success",
+          "type": "commands",
+          "started": 1791337325,
+          "finished": 1791337618,
+          "exit_code": 0
+        },
+        {
+          "id": 379,
+          "pid": 5,
+          "ppid": 1,
+          "name": "frontend",
+          "state": "success",
+          "type": "commands",
+          "started": 1791337325,
+          "finished": 1791337325,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "pid": 2,
+      "name": "deploy",
+      "state": "running",
+      "started": 1791337618,
+      "finished": null,
+      "agent_id": 1,
+      "error": null,
+      "children": [
+        {
+          "id": 380,
+          "pid": 6,
+          "ppid": 2,
+          "name": "clone",
+          "state": "pending",
+          "type": "clone",
+          "started": null,
+          "finished": null,
+          "exit_code": 0
+        },
+        {
+          "id": 381,
+          "pid": 7,
+          "ppid": 2,
+          "name": "failsafe-deploy",
+          "state": "pending",
+          "type": "commands",
+          "started": null,
+          "finished": null,
+          "exit_code": 0
+        }
+      ]
+    }
+  ]
+}

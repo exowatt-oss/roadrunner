@@ -1,0 +1,48 @@
+# .woodpecker/deploy.yaml: deploy main after CI passes, at most once per commit, and never
+# at the same time as a GitHub Actions deploy of the same repository.
+#
+# roadrunner-interlock wraps the deploy command. It runs the command only when no run of
+# the repo's GitHub Actions deploy workflow (deploy.yml here) is queued or running, and
+# nobody has deployed this commit or a newer one. Any GitHub API error means "do not
+# deploy". The GitHub Actions workflow stays as it is and is the fallback: when Roadrunner
+# is down, the outage watcher re-enables it and GitHub Actions deploys as before.
+#
+# Secrets (Woodpecker repo or org secrets, events push and manual only):
+#   ci_failsafe_deploy        on / off. Set by the console when it switches this repo
+#                             between Roadrunner and GitHub Actions (gh rr mode). Off or
+#                             missing: this pipeline deploys nothing.
+#   interlock_app_key         private key (PEM) of the interlock GitHub App
+#   deploy_token              whatever your own deploy script needs
+
+when:
+  - event: [push, manual]
+    branch: main
+
+depends_on:
+  - ci
+
+steps:
+  - name: deploy
+    image: roadrunner-tools:local
+    environment:
+      CI_FAILSAFE_DEPLOY:
+        from_secret: ci_failsafe_deploy
+      ROADRUNNER_INTERLOCK_APP_ID: "123456"
+      ROADRUNNER_INTERLOCK_APP_KEY:
+        from_secret: interlock_app_key
+      DEPLOY_TOKEN:
+        from_secret: deploy_token
+    commands:
+      - |
+        if [ "$${CI_FAILSAFE_DEPLOY:-off}" != "on" ]; then
+          echo "ci_failsafe_deploy is $${CI_FAILSAFE_DEPLOY:-unset}: GitHub Actions deploys this repo."
+          exit 0
+        fi
+      # The repo and commit come from CI_REPO and CI_COMMIT_SHA. The ci/failsafe-deploy
+      # status is what the console and the outage watcher read.
+      - >-
+        roadrunner-interlock run
+        --deploy-workflows=deploy.yml
+        --context=ci/failsafe-deploy
+        --target-url="$$CI_PIPELINE_URL"
+        -- ./scripts/deploy.sh production

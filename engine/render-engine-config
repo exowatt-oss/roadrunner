@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""render-engine-config: write the Dagger engine.json an engine unit mounts.
+
+    render-engine-config <base engine.json> <output engine.json>
+
+Copies the base config and, only when CI_REGISTRY_MIRROR is set, adds a pull-through
+mirror for each registry in CI_REGISTRY_MIRROR_REGISTRIES (default: docker.io).
+A "{registry}" placeholder in the mirror is replaced per registry, so
+CI_REGISTRY_MIRROR=mirror.example.internal:5000/{registry} gives every registry
+its own path on one mirror. Mirrors already in the base config are kept.
+Optional, for the mirror host: CI_REGISTRY_MIRROR_HTTP=1, CI_REGISTRY_MIRROR_INSECURE=1,
+CI_REGISTRY_MIRROR_CA=<CA file inside the engine container>.
+Dagger rejects unknown keys in engine.json, so only documented keys are written.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3:
+        print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
+        return 2
+    base, out = argv[1], argv[2]
+    with open(base, encoding="utf-8") as f:
+        cfg = json.load(f)
+    mirror = os.environ.get("CI_REGISTRY_MIRROR", "").strip()
+    if mirror:
+        regs = os.environ.get("CI_REGISTRY_MIRROR_REGISTRIES", "docker.io").replace(",", " ").split()
+        registries = cfg.setdefault("registries", {})
+        for reg in regs:
+            m = mirror.replace("{registry}", reg)
+            entry = registries.setdefault(reg, {})
+            mirrors = entry.setdefault("mirrors", [])
+            if m not in mirrors:
+                mirrors.insert(0, m)
+        host = mirror.split("/", 1)[0]
+        if os.environ.get("CI_REGISTRY_MIRROR_HTTP") == "1":
+            registries.setdefault(host, {})["http"] = True
+        if os.environ.get("CI_REGISTRY_MIRROR_INSECURE") == "1":
+            registries.setdefault(host, {})["insecure"] = True
+        if os.environ.get("CI_REGISTRY_MIRROR_CA"):
+            registries.setdefault(host, {})["ca"] = [os.environ["CI_REGISTRY_MIRROR_CA"]]
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(out)), prefix=".engine.", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+        f.write("\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

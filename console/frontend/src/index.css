@@ -1,0 +1,463 @@
+@import 'tailwindcss';
+
+/* Dark mode follows `data-theme` on <html> (set before paint by index.html,
+ * driven by lib/theme.tsx). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* JetBrains Mono, the data face (SHAs, ids, span calls, logs). Bundled with
+ * the app (SIL OFL 1.1); no CDN. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+}
+
+/* ----------------------------------------------------------------------------
+ * Semantic tokens. Raw colour values live here and nowhere else.
+ *
+ * Neutral surfaces dominate; one warm accent (active nav,
+ * the selected span, primary actions). Status hues are reserved for state and
+ * always pair with an icon + label: `*-mark` for glyphs and bars (>= 3:1 on
+ * the panel), `*-ink` for text (>= 4.5:1), `*-soft` for tinted chips.
+ * Light is a cool neutral; dark is a low-contrast charcoal.
+ * ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --canvas: #f4f4f5;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8f8f9;
+  --hover: rgb(0 0 0 / 0.035);
+  --selected: rgb(0 0 0 / 0.06);
+
+  --fg: #16171b;
+  --fg-2: #3a3d44;
+  --muted: #62656c;
+  --subtle: #8c8f96;
+
+  --border: rgb(0 0 0 / 0.085);
+  --border-strong: rgb(0 0 0 / 0.15);
+  --row: rgb(0 0 0 / 0.055);
+
+  --brand: #e8552a;
+  --brand-text: #b23012;
+  --brand-soft: rgb(232 85 42 / 0.1);
+  --ring: rgb(232 85 42 / 0.45);
+
+  --ok: #17935a;
+  --ok-ink: #036f52;
+  --ok-soft: rgb(16 185 129 / 0.12);
+  --fail: #dc2626;
+  --fail-ink: #c01c1c;
+  --fail-soft: rgb(220 38 38 / 0.09);
+  --run: #0b8db0;
+  --run-ink: #0a6a84;
+  --run-soft: rgb(6 182 212 / 0.12);
+  --warn: #d97706;
+  --warn-ink: #92460a;
+  --warn-soft: rgb(245 158 11 / 0.14);
+  --idle: #8c8f96;
+
+  --bar: #5b5f68;
+  --bar-strong: #2b2e35;
+  --track: rgb(0 0 0 / 0.05);
+  --track-strong: rgb(0 0 0 / 0.12);
+  --grid: rgb(0 0 0 / 0.045);
+
+  /* Analytics series: Woodpecker is the one hue, GitHub Actions stays neutral
+   * (emphasis form). Blue = dataviz reference slot 1, light/dark steps. */
+  --series-wp: #2a78d6;
+  --series-gha: #8c8f96;
+
+  /* Run story: phases share one low-chroma family; deploy keeps the brand
+   * orange because orange means "this reached production". */
+  --ph-setup: #a3a7ae;
+  --ph-install: #7f9cc0;
+  --ph-test: #5f9e94;
+  --ph-build: #9a86c2;
+  --ph-publish: #c79a4f;
+  --ph-deploy: var(--brand);
+  --shipped: var(--brand);
+  --shipped-ink: #c2410c;
+  --shipped-soft: var(--brand-soft);
+  --glyph-l: 0.94;
+  --glyph-c: 0.045;
+  --glyph-ink-l: 0.42;
+  --glyph-ink-c: 0.11;
+  --sheen: rgb(255 255 255 / 0.55);
+
+  --log-bg: #15171b;
+  --log-fg: #d5d8de;
+  --log-dim: #7d828c;
+  --log-line: rgb(255 255 255 / 0.06);
+  --log-err: #ffa3a3;
+  --log-btn: #24272c;
+
+  --shadow-card: 0 1px 2px rgb(16 17 20 / 0.04);
+  --shadow-pop: 0 1px 2px rgb(16 17 20 / 0.06), 0 8px 24px -6px rgb(16 17 20 / 0.16);
+  --overlay: rgb(16 17 20 / 0.4);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0f1011;
+  --panel: #161718;
+  --surface: #1a1b1d;
+  --surface-2: #1d1e21;
+  --hover: rgb(255 255 255 / 0.035);
+  --selected: rgb(255 255 255 / 0.07);
+
+  --fg: #e6e8ec;
+  --fg-2: #c3c7ce;
+  --muted: #8f949c;
+  --subtle: #6f737b;
+
+  --border: #25272b;
+  --border-strong: #32353a;
+  --row: #1f2124;
+
+  --brand: #f0522a;
+  --brand-text: #ff7a55;
+  --brand-soft: rgb(240 82 42 / 0.16);
+  --ring: rgb(240 82 42 / 0.55);
+
+  --ok: #3aa776;
+  --ok-ink: #4cc38a;
+  --ok-soft: rgb(52 211 153 / 0.12);
+  --fail: #e5484d;
+  --fail-ink: #ff6b6b;
+  --fail-soft: rgb(248 113 113 / 0.12);
+  --run: #22b3d1;
+  --run-ink: #4dd0e8;
+  --run-soft: rgb(34 211 238 / 0.12);
+  --warn: #f0a429;
+  --warn-ink: #fbbf24;
+  --warn-soft: rgb(251 191 36 / 0.12);
+  --idle: #6f737b;
+
+  --bar: #8a8f98;
+  --bar-strong: #d0d4db;
+  --track: rgb(255 255 255 / 0.05);
+  --track-strong: rgb(255 255 255 / 0.13);
+  --grid: rgb(255 255 255 / 0.04);
+
+  --series-wp: #3987e5;
+  --series-gha: #7d828c;
+
+  --ph-setup: #5d6169;
+  --ph-install: #6584ab;
+  --ph-test: #4f8c82;
+  --ph-build: #8572b0;
+  --ph-publish: #b48a45;
+  --shipped-ink: var(--brand-text);
+  --glyph-l: 0.3;
+  --glyph-c: 0.05;
+  --glyph-ink-l: 0.86;
+  --glyph-ink-c: 0.09;
+  --sheen: rgb(255 255 255 / 0.18);
+
+
+  --log-bg: #0c0d0e;
+  --log-fg: #d0d4db;
+  --log-dim: #6f737b;
+  --log-line: rgb(255 255 255 / 0.05);
+
+  --shadow-card: 0 0 0 rgb(0 0 0 / 0);
+  --shadow-pop: 0 0 0 1px #2c2f34, 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-row: var(--row);
+
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-fail: var(--fail);
+  --color-fail-ink: var(--fail-ink);
+  --color-fail-soft: var(--fail-soft);
+  --color-run: var(--run);
+  --color-run-ink: var(--run-ink);
+  --color-run-soft: var(--run-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-idle: var(--idle);
+
+  --color-bar: var(--bar);
+  --color-bar-strong: var(--bar-strong);
+  --color-track: var(--track);
+  --color-track-strong: var(--track-strong);
+  --color-series-wp: var(--series-wp);
+  --color-series-gha: var(--series-gha);
+  --color-grid: var(--grid);
+
+  --color-log-bg: var(--log-bg);
+  --color-log-fg: var(--log-fg);
+  --color-log-dim: var(--log-dim);
+  --color-log-err: var(--log-err);
+  --color-log-btn: var(--log-btn);
+
+  --color-overlay: var(--overlay);
+  --color-shipped: var(--shipped);
+  --color-shipped-ink: var(--shipped-ink);
+  --color-shipped-soft: var(--shipped-soft);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--canvas);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-soft);
+}
+
+/* Quiet scrollbars on inner scroll areas (the page keeps the platform's). */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-gutter: stable;
+}
+
+@keyframes rr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: rr-spin 1.4s linear infinite;
+}
+
+/* Hatched fill for cached spans (secondary encoding beside the label). */
+.bar-cached {
+  background-color: var(--surface-2);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bar) 45%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar) 40%, transparent);
+}
+
+@keyframes rr-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop-in {
+  animation: rr-fade-in 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes rr-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.drawer-in {
+  animation: rr-drawer-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ----------------------------------------------------------------------------
+ * Console craft: repo glyphs, live sheen, skeleton shimmer, page entrance.
+ * ------------------------------------------------------------------------- */
+
+/* Repo identity tile: one hue per repo (set as --h), tinted surface + ink. */
+@keyframes rr-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes rr-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--run) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--run) 0%, transparent);
+  }
+}
+
+@keyframes rr-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes rr-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+/* Repo identity tile: one hue per repo (set as --h), tinted surface + ink. */
+.glyph {
+  background: oklch(var(--glyph-l) var(--glyph-c) var(--h, 250));
+  color: oklch(var(--glyph-ink-l) var(--glyph-ink-c) var(--h, 250));
+  box-shadow: inset 0 0 0 1px oklch(var(--glyph-ink-l) var(--glyph-ink-c) var(--h, 250) / 0.14);
+  font-feature-settings: 'tnum', 'cv11';
+}
+
+/* A slow light pass over running work. Opacity/transform only. */
+
+/* The element must be positioned (relative/absolute) itself. */
+.sheen {
+  overflow: hidden;
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--sheen), transparent);
+  animation: rr-sheen 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Live dot: a soft breathing ring, not a blink. */
+.breathe {
+  animation: rr-breathe 2s ease-in-out infinite;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, var(--selected) 0%, var(--hover) 50%, var(--selected) 100%);
+  background-size: 200% 100%;
+  animation: rr-shimmer 1.6s linear infinite;
+}
+
+.page-in {
+  animation: rr-page-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rise-in {
+  animation: rr-page-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+/* Width changes on live bars glide; never `transition: all`. */
+.glide {
+  transition:
+    width 900ms linear,
+    left 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms ease-out;
+}
+
+/* Mono kicker: the one place uppercase tracking is allowed (11 px labels). */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--subtle) 55%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .pop-in,
+  .drawer-in,
+  .breathe,
+  .shimmer,
+  .page-in,
+  .rise-in {
+    animation: none;
+  }
+  .sheen::after {
+    display: none;
+  }
+  .glide {
+    transition: none;
+  }
+}

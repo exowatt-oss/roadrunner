@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Runs roadrunner-watcher.service every minute. A run still going when the next is due is
+# not started twice (systemd skips an active oneshot).
+[Unit]
+Description=Roadrunner lane watcher tick every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

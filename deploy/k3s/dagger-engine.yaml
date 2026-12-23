@@ -1,0 +1,109 @@
+# Dagger engine: one privileged pod with a persistent cache, reached by CI steps at
+# tcp://dagger-engine.roadrunner.svc.cluster.local:1234. The TCP port has no auth, so a
+# NetworkPolicy limits it to pods in this namespace (K3s enforces NetworkPolicy).
+apiVersion: v1
+kind: Service
+metadata:
+  name: dagger-engine
+  labels:
+    app.kubernetes.io/name: dagger-engine
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: dagger-engine
+  ports:
+    - name: engine
+      port: 1234
+      targetPort: engine
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dagger-engine
+  labels:
+    app.kubernetes.io/name: dagger-engine
+spec:
+  serviceName: dagger-engine
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dagger-engine
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dagger-engine
+    spec:
+      # A clean shutdown keeps the cache. A killed engine loses it on the next start.
+      terminationGracePeriodSeconds: 300
+      containers:
+        - name: engine
+          image: registry.dagger.io/engine:v0.21.10
+          args:
+            - --addr
+            - unix:///run/dagger/engine.sock
+            - --addr
+            - tcp://0.0.0.0:1234
+          ports:
+            - name: engine
+              containerPort: 1234
+          env:
+            - name: DO_NOT_TRACK
+              value: "1"
+          securityContext:
+            privileged: true
+          readinessProbe:
+            tcpSocket:
+              port: engine
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: engine
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          volumeMounts:
+            - name: cache
+              mountPath: /var/lib/dagger
+            - name: config
+              mountPath: /etc/dagger/engine.json
+              subPath: engine.json
+              readOnly: true
+            - name: run
+              mountPath: /run/dagger
+      volumes:
+        - name: config
+          configMap:
+            name: roadrunner-config
+            items:
+              - key: engine.json
+                path: engine.json
+        - name: run
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: cache
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 50Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dagger-engine
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: dagger-engine
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 1234
+          protocol: TCP

@@ -1,0 +1,107 @@
+# Woodpecker agent with the Kubernetes backend: each CI step runs as a pod in this
+# namespace and talks to the Dagger engine over TCP.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: woodpecker-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: woodpecker-agent
+rules:
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims", "services", "secrets"]
+    verbs: ["create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: woodpecker-agent
+subjects:
+  - kind: ServiceAccount
+    name: woodpecker-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: woodpecker-agent
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: woodpecker-agent
+  labels:
+    app.kubernetes.io/name: woodpecker-agent
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: woodpecker-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: woodpecker-agent
+    spec:
+      serviceAccountName: woodpecker-agent
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: agent
+          image: woodpeckerci/woodpecker-agent:v3.20.1
+          ports:
+            - name: health
+              containerPort: 3000
+          env:
+            - name: WOODPECKER_SERVER
+              value: woodpecker-server:9000
+            - name: WOODPECKER_GRPC_SECURE
+              value: "false"
+            - name: WOODPECKER_AGENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: roadrunner-secrets
+                  key: WOODPECKER_AGENT_SECRET
+            - name: WOODPECKER_HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: WOODPECKER_MAX_WORKFLOWS
+              value: "2"
+            - name: WOODPECKER_BACKEND
+              value: kubernetes
+            - name: WOODPECKER_BACKEND_K8S_NAMESPACE
+              value: roadrunner
+            - name: WOODPECKER_BACKEND_K8S_VOLUME_SIZE
+              value: 10G
+            - name: WOODPECKER_BACKEND_K8S_STORAGE_RWX
+              value: "false"
+            - name: _EXPERIMENTAL_DAGGER_RUNNER_HOST
+              value: tcp://dagger-engine.roadrunner.svc.cluster.local:1234
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/woodpecker
+      volumes:
+        - name: config
+          emptyDir: {}

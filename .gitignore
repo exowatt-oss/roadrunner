@@ -1,0 +1,39 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.env
+
+# K3s installer output
+deploy/k3s.generated/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Go
+/interlock/bin/
+/cli/bin/
+/cli/gh-roadrunner
+/cli/gh-rr
+/engine/wp-ghost-sweeper/wp-ghost-sweeper
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

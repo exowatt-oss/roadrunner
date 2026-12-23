@@ -1,0 +1,1236 @@
+{
+ "generated_from": {
+  "statuspage": "tests/fixtures/backtest/statuspage_incidents.json",
+  "history": "tests/fixtures/backtest/web-app_history.json",
+  "labels": "tests/fixtures/backtest/labels.json"
+ },
+ "window": {
+  "start": "2026-07-08T00:00:00Z",
+  "end": "2026-10-06T12:00:00Z",
+  "tick_seconds": 60
+ },
+ "config": {
+  "trip_samples": 3,
+  "clear_after_min": 15.0,
+  "missing_run_after_min": 10.0,
+  "stuck_queued_after_min": 15.0
+ },
+ "summary": {
+  "actions_outages": 14,
+  "actions_outages_tripped": 14,
+  "missed": [],
+  "median_trip_delay_min": 2.2,
+  "max_trip_delay_min": 2.9,
+  "non_actions_incidents": 48,
+  "non_actions_incidents_tripped": 0,
+  "trips": 20,
+  "false_positive_trips": 0,
+  "drill_trips": 1
+ },
+ "incidents": [
+  {
+   "id": "cstx3v63mklm",
+   "name": "Delays starting Actions runs",
+   "label": "actions_outage",
+   "note": "Jul 9: delays starting Actions runs",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/cstx3v63mklm",
+   "created_at": "2026-07-09T04:34:24Z",
+   "resolved_at": "2026-07-09T13:52:16Z",
+   "component_impact": [
+    "2026-07-09T04:34:25Z",
+    "2026-07-09T13:39:48Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-09T04:37:00Z",
+   "clear_at": "2026-07-09T13:55:00Z",
+   "trip_delay_min": 2.6,
+   "clear_after_recovery_min": 15.2,
+   "on_minutes": 558
+  },
+  {
+   "id": "q27ttsnp0x4g",
+   "name": "Actions runs are experiencing failures to start",
+   "label": "actions_outage",
+   "note": "Jul 13: Actions runs failing to start",
+   "impact": "major",
+   "url": "https://www.githubstatus.com/incidents/q27ttsnp0x4g",
+   "created_at": "2026-07-13T13:32:22Z",
+   "resolved_at": "2026-07-13T13:53:57Z",
+   "component_impact": [
+    "2026-07-13T13:32:22Z",
+    "2026-07-13T13:39:27Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-13T13:35:00Z",
+   "clear_at": "2026-07-13T13:55:00Z",
+   "trip_delay_min": 2.6,
+   "clear_after_recovery_min": 15.5,
+   "on_minutes": 20
+  },
+  {
+   "id": "8vfyvq16hzh9",
+   "name": "Incident with GitHub Actions",
+   "label": "actions_outage",
+   "note": "Jul 19-20: Incident with GitHub Actions",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/8vfyvq16hzh9",
+   "created_at": "2026-07-19T23:34:03Z",
+   "resolved_at": "2026-07-20T04:44:03Z",
+   "component_impact": [
+    "2026-07-19T23:34:03Z",
+    "2026-07-20T03:34:48Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-19T23:37:00Z",
+   "clear_at": "2026-07-20T03:50:00Z",
+   "trip_delay_min": 2.9,
+   "clear_after_recovery_min": 15.2,
+   "on_minutes": 253
+  },
+  {
+   "id": "20frdtvv3yg6",
+   "name": "Disruption with actions hosted runners",
+   "label": "actions_outage",
+   "note": "Jul 22: hosted runners disruption",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/20frdtvv3yg6",
+   "created_at": "2026-07-22T20:43:43Z",
+   "resolved_at": "2026-07-22T22:09:26Z",
+   "component_impact": [
+    "2026-07-22T20:43:43Z",
+    "2026-07-22T22:01:57Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-22T20:46:00Z",
+   "clear_at": "2026-07-22T22:17:00Z",
+   "trip_delay_min": 2.3,
+   "clear_after_recovery_min": 15.0,
+   "on_minutes": 91
+  },
+  {
+   "id": "zq3c1jst2vkq",
+   "name": "Latency issues across a number of services",
+   "label": "other_actions",
+   "note": "Jul 23: latency across services incl. Actions",
+   "impact": "major",
+   "url": "https://www.githubstatus.com/incidents/zq3c1jst2vkq",
+   "created_at": "2026-07-23T07:53:59Z",
+   "resolved_at": "2026-07-23T09:39:19Z",
+   "component_impact": [
+    "2026-07-23T07:53:59Z",
+    "2026-07-23T09:19:49Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-23T07:56:00Z",
+   "clear_at": "2026-07-23T09:35:00Z",
+   "trip_delay_min": 2.0,
+   "clear_after_recovery_min": 15.2,
+   "on_minutes": 99
+  },
+  {
+   "id": "yjysg0xrl67m",
+   "name": "Disruption with some GitHub services",
+   "label": "other_actions",
+   "note": "Jul 24: disruption incl. Actions",
+   "impact": "major",
+   "url": "https://www.githubstatus.com/incidents/yjysg0xrl67m",
+   "created_at": "2026-07-24T16:17:31Z",
+   "resolved_at": "2026-07-24T17:36:50Z",
+   "component_impact": [
+    "2026-07-24T16:19:39Z",
+    "2026-07-24T17:16:44Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-24T16:22:00Z",
+   "clear_at": "2026-07-24T17:32:00Z",
+   "trip_delay_min": 2.3,
+   "clear_after_recovery_min": 15.3,
+   "on_minutes": 70
+  },
+  {
+   "id": "s65j9gslmfm8",
+   "name": "Incident with Actions",
+   "label": "actions_outage",
+   "note": "Jul 25: Incident with Actions (morning)",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/s65j9gslmfm8",
+   "created_at": "2026-07-25T08:59:37Z",
+   "resolved_at": "2026-07-25T09:25:30Z",
+   "component_impact": [
+    "2026-07-25T08:59:37Z",
+    "2026-07-25T09:13:09Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-25T09:02:00Z",
+   "clear_at": "2026-07-25T09:29:00Z",
+   "trip_delay_min": 2.4,
+   "clear_after_recovery_min": 15.8,
+   "on_minutes": 27
+  },
+  {
+   "id": "pz7g535gbs6p",
+   "name": "Actions run failures and delays",
+   "label": "actions_outage",
+   "note": "Jul 25: Actions run failures and delays",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/pz7g535gbs6p",
+   "created_at": "2026-07-25T12:31:50Z",
+   "resolved_at": "2026-07-25T13:13:21Z",
+   "component_impact": [
+    "2026-07-25T12:31:51Z",
+    "2026-07-25T12:59:58Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-25T12:34:00Z",
+   "clear_at": "2026-07-25T13:15:00Z",
+   "trip_delay_min": 2.1,
+   "clear_after_recovery_min": 15.0,
+   "on_minutes": 41
+  },
+  {
+   "id": "75g5xmzptjqb",
+   "name": "Incident with Actions",
+   "label": "other_actions",
+   "note": "Jul 29: Incident with Actions (partial outage, 14 min)",
+   "impact": "major",
+   "url": "https://www.githubstatus.com/incidents/75g5xmzptjqb",
+   "created_at": "2026-07-29T15:26:24Z",
+   "resolved_at": "2026-07-29T16:00:54Z",
+   "component_impact": [
+    "2026-07-29T15:26:24Z",
+    "2026-07-29T15:40:35Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-07-29T15:29:00Z",
+   "clear_at": "2026-07-29T15:56:00Z",
+   "trip_delay_min": 2.6,
+   "clear_after_recovery_min": 15.4,
+   "on_minutes": 27
+  },
+  {
+   "id": "qcvjkzcs7j74",
+   "name": "Incident with Actions",
+   "label": "actions_outage",
+   "note": "Aug 6-7: Incident with Actions",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/qcvjkzcs7j74",
+   "created_at": "2026-08-06T15:22:49Z",
+   "resolved_at": "2026-08-07T02:04:44Z",
+   "component_impact": [
+    "2026-08-06T15:22:49Z",
+    "2026-08-07T00:05:05Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-08-06T15:25:00Z",
+   "clear_at": "2026-08-07T00:22:00Z",
+   "trip_delay_min": 2.2,
+   "clear_after_recovery_min": 16.9,
+   "on_minutes": 537
+  },
+  {
+   "id": "zkxwbgr0cnmx",
+   "name": "Incident with GitHub.com",
+   "label": "actions_outage",
+   "note": "Aug 17: Incident with GitHub.com (Actions major outage)",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/zkxwbgr0cnmx",
+   "created_at": "2026-08-17T13:40:03Z",
+   "resolved_at": "2026-08-17T21:15:46Z",
+   "component_impact": [
+    "2026-08-17T13:42:42Z",
+    "2026-08-17T16:59:38Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-08-17T13:45:00Z",
+   "clear_at": "2026-08-17T17:15:00Z",
+   "trip_delay_min": 2.3,
+   "clear_after_recovery_min": 15.4,
+   "on_minutes": 210
+  },
+  {
+   "id": "bmpybhnrky3x",
+   "name": "Intermittent failures in runner group and runner-related permissions pages",
+   "label": "other_actions",
+   "note": "Aug 18: runner group / runner permission API failures",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/bmpybhnrky3x",
+   "created_at": "2026-08-18T07:40:35Z",
+   "resolved_at": "2026-08-18T11:42:59Z",
+   "component_impact": null,
+   "tripped": true,
+   "trip_at": "2026-08-18T09:39:00Z",
+   "clear_at": "2026-08-18T10:39:00Z",
+   "trip_delay_min": 118.4,
+   "clear_after_recovery_min": -64.0,
+   "on_minutes": 60
+  },
+  {
+   "id": "gx7js8bd0jpz",
+   "name": "Incident with Actions",
+   "label": "other_actions",
+   "note": "Aug 18: Incident with Actions (no component marked)",
+   "impact": "major",
+   "url": "https://www.githubstatus.com/incidents/gx7js8bd0jpz",
+   "created_at": "2026-08-18T09:36:40Z",
+   "resolved_at": "2026-08-18T10:23:23Z",
+   "component_impact": null,
+   "tripped": true,
+   "trip_at": "2026-08-18T09:39:00Z",
+   "clear_at": "2026-08-18T10:39:00Z",
+   "trip_delay_min": 2.3,
+   "clear_after_recovery_min": 15.6,
+   "on_minutes": 60
+  },
+  {
+   "id": "lyppgxbq1nyk",
+   "name": "Actions delays in starting runs",
+   "label": "actions_outage",
+   "note": "Aug 24: Actions delays in starting runs",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/lyppgxbq1nyk",
+   "created_at": "2026-08-24T13:56:54Z",
+   "resolved_at": "2026-08-24T14:34:42Z",
+   "component_impact": [
+    "2026-08-24T13:56:55Z",
+    "2026-08-24T14:26:11Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-08-24T13:59:00Z",
+   "clear_at": "2026-08-24T14:42:00Z",
+   "trip_delay_min": 2.1,
+   "clear_after_recovery_min": 15.8,
+   "on_minutes": 43
+  },
+  {
+   "id": "y1t7p9fzrlj2",
+   "name": "Incident with Actions",
+   "label": "actions_outage",
+   "note": "Aug 26: Incident with Actions (major)",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/y1t7p9fzrlj2",
+   "created_at": "2026-08-26T15:11:58Z",
+   "resolved_at": "2026-08-26T18:01:30Z",
+   "component_impact": [
+    "2026-08-26T15:11:58Z",
+    "2026-08-26T17:54:33Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-08-26T15:14:00Z",
+   "clear_at": "2026-08-26T18:10:00Z",
+   "trip_delay_min": 2.0,
+   "clear_after_recovery_min": 15.4,
+   "on_minutes": 176
+  },
+  {
+   "id": "kfspvrz14xr0",
+   "name": "Incident with Actions and Pull Requests",
+   "label": "actions_outage",
+   "note": "Aug 26-27: Incident with Actions and Pull Requests",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/kfspvrz14xr0",
+   "created_at": "2026-08-26T22:56:31Z",
+   "resolved_at": "2026-08-27T00:26:44Z",
+   "component_impact": [
+    "2026-08-26T22:56:31Z",
+    "2026-08-27T00:26:05Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-08-26T22:59:00Z",
+   "clear_at": "2026-08-27T00:42:00Z",
+   "trip_delay_min": 2.5,
+   "clear_after_recovery_min": 15.9,
+   "on_minutes": 103
+  },
+  {
+   "id": "0rn90wk115q9",
+   "name": "Incident with several GitHub Services",
+   "label": "actions_outage",
+   "note": "Sep 13: several services incl. Actions",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/0rn90wk115q9",
+   "created_at": "2026-09-13T09:16:11Z",
+   "resolved_at": "2026-09-13T10:44:55Z",
+   "component_impact": [
+    "2026-09-13T09:25:56Z",
+    "2026-09-13T10:44:55Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-09-13T09:28:00Z",
+   "clear_at": "2026-09-13T11:00:00Z",
+   "trip_delay_min": 2.1,
+   "clear_after_recovery_min": 15.1,
+   "on_minutes": 92
+  },
+  {
+   "id": "kzh5j0mt7qwc",
+   "name": "Actions Larger Runner Jobs for some customers may be slow to start",
+   "label": "other_actions",
+   "note": "Sep 14: larger-runner jobs slow to start (we use none)",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/kzh5j0mt7qwc",
+   "created_at": "2026-09-14T18:40:25Z",
+   "resolved_at": "2026-09-14T19:35:48Z",
+   "component_impact": null,
+   "tripped": true,
+   "trip_at": "2026-09-14T18:43:00Z",
+   "clear_at": "2026-09-14T19:17:00Z",
+   "trip_delay_min": 2.6,
+   "clear_after_recovery_min": -18.8,
+   "on_minutes": 34
+  },
+  {
+   "id": "dqn46wtvbdzv",
+   "name": "[Retroactive] Actions workflow run failures after deployment gate approvals",
+   "label": "actions_outage",
+   "note": "retroactive",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/dqn46wtvbdzv",
+   "created_at": "2026-10-01T02:00:00Z",
+   "resolved_at": "2026-10-01T02:00:00Z",
+   "component_impact": null,
+   "tripped": false,
+   "trip_at": null,
+   "clear_at": null,
+   "trip_delay_min": null,
+   "clear_after_recovery_min": null,
+   "on_minutes": null
+  },
+  {
+   "id": "2dpbcq5j165n",
+   "name": "Actions Job Delays",
+   "label": "actions_outage",
+   "note": "Oct 1: Actions job delays",
+   "impact": "minor",
+   "url": "https://www.githubstatus.com/incidents/2dpbcq5j165n",
+   "created_at": "2026-10-01T14:47:48Z",
+   "resolved_at": "2026-10-01T17:56:54Z",
+   "component_impact": [
+    "2026-10-01T14:47:48Z",
+    "2026-10-01T17:56:54Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-10-01T14:50:00Z",
+   "clear_at": "2026-10-01T18:12:00Z",
+   "trip_delay_min": 2.2,
+   "clear_after_recovery_min": 15.1,
+   "on_minutes": 202
+  },
+  {
+   "id": "3q1yb5m7ltvb",
+   "name": "Incident with Actions",
+   "label": "actions_outage",
+   "note": "Oct 5: Incident with Actions (major)",
+   "impact": "critical",
+   "url": "https://www.githubstatus.com/incidents/3q1yb5m7ltvb",
+   "created_at": "2026-10-05T19:11:58Z",
+   "resolved_at": "2026-10-05T22:49:42Z",
+   "component_impact": [
+    "2026-10-05T19:11:58Z",
+    "2026-10-05T21:54:23Z"
+   ],
+   "tripped": true,
+   "trip_at": "2026-10-05T19:14:00Z",
+   "clear_at": "2026-10-05T23:05:00Z",
+   "trip_delay_min": 2.0,
+   "clear_after_recovery_min": 70.6,
+   "on_minutes": 231
+  }
+ ],
+ "trips": [
+  {
+   "trip_at": "2026-07-09T04:37:00Z",
+   "clear_at": "2026-07-09T13:55:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "cstx3v63mklm"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-13T13:35:00Z",
+   "clear_at": "2026-07-13T13:55:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "q27ttsnp0x4g"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-19T23:37:00Z",
+   "clear_at": "2026-07-20T03:50:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "8vfyvq16hzh9"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-22T20:46:00Z",
+   "clear_at": "2026-07-22T22:17:00Z",
+   "cause": [
+    "gh_component"
+   ],
+   "incidents": [
+    "20frdtvv3yg6"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-23T07:56:00Z",
+   "clear_at": "2026-07-23T09:35:00Z",
+   "cause": [
+    "gh_component"
+   ],
+   "incidents": [
+    "zq3c1jst2vkq"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-24T16:22:00Z",
+   "clear_at": "2026-07-24T17:32:00Z",
+   "cause": [
+    "gh_component"
+   ],
+   "incidents": [
+    "yjysg0xrl67m"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-25T09:02:00Z",
+   "clear_at": "2026-07-25T09:29:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "s65j9gslmfm8"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-25T12:34:00Z",
+   "clear_at": "2026-07-25T13:15:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "pz7g535gbs6p"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-07-29T15:29:00Z",
+   "clear_at": "2026-07-29T15:56:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "75g5xmzptjqb"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-06T15:25:00Z",
+   "clear_at": "2026-08-07T00:22:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "qcvjkzcs7j74"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-17T13:45:00Z",
+   "clear_at": "2026-08-17T17:15:00Z",
+   "cause": [
+    "gh_component"
+   ],
+   "incidents": [
+    "zkxwbgr0cnmx"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-18T09:39:00Z",
+   "clear_at": "2026-08-18T10:39:00Z",
+   "cause": [
+    "gh_incident"
+   ],
+   "incidents": [
+    "bmpybhnrky3x",
+    "gx7js8bd0jpz"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-24T13:59:00Z",
+   "clear_at": "2026-08-24T14:42:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "lyppgxbq1nyk"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-26T15:14:00Z",
+   "clear_at": "2026-08-26T18:10:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "y1t7p9fzrlj2"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-08-26T22:59:00Z",
+   "clear_at": "2026-08-27T00:42:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "kfspvrz14xr0"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-09-13T09:28:00Z",
+   "clear_at": "2026-09-13T11:00:00Z",
+   "cause": [
+    "gh_component"
+   ],
+   "incidents": [
+    "0rn90wk115q9"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-09-14T18:43:00Z",
+   "clear_at": "2026-09-14T19:17:00Z",
+   "cause": [
+    "gh_incident"
+   ],
+   "incidents": [
+    "kzh5j0mt7qwc"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-10-01T14:50:00Z",
+   "clear_at": "2026-10-01T18:12:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "2dpbcq5j165n"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-10-05T19:14:00Z",
+   "clear_at": "2026-10-05T23:05:00Z",
+   "cause": [
+    "gh_component",
+    "gh_incident"
+   ],
+   "incidents": [
+    "3q1yb5m7ltvb"
+   ],
+   "drill": null,
+   "false_positive": false
+  },
+  {
+   "trip_at": "2026-10-06T00:52:00Z",
+   "clear_at": "2026-10-06T01:26:00Z",
+   "cause": [
+    "probe_missing_run"
+   ],
+   "incidents": [],
+   "drill": "failsafe drill attempt 1 (ecr-image.yml disabled, web-app #94)",
+   "false_positive": false
+  }
+ ],
+ "negatives": [
+  {
+   "id": "dfpfsngcwywf",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "components": [
+    "Codespaces"
+   ],
+   "kind": "other services",
+   "created_at": "2026-07-14T08:21:17Z",
+   "resolved_at": "2026-07-14T09:56:43Z",
+   "tripped": false
+  },
+  {
+   "id": "ydpk76bj34z8",
+   "name": "Incident with Webhooks",
+   "impact": "minor",
+   "components": [
+    "Webhooks"
+   ],
+   "kind": "Webhooks only",
+   "created_at": "2026-07-14T17:38:28Z",
+   "resolved_at": "2026-07-14T18:01:57Z",
+   "tripped": false
+  },
+  {
+   "id": "d35pngcy6sb9",
+   "name": "Disruption with some GitHub services",
+   "impact": "critical",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-07-16T09:13:51Z",
+   "resolved_at": "2026-07-16T12:20:56Z",
+   "tripped": false
+  },
+  {
+   "id": "0f6hndclsk21",
+   "name": "Claude Fable 5 experiencing degraded performance",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-07-16T21:05:43Z",
+   "resolved_at": "2026-07-16T22:04:49Z",
+   "tripped": false
+  },
+  {
+   "id": "gxycch3076xk",
+   "name": "Degraded REST API Availability",
+   "impact": "major",
+   "components": [
+    "API Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-07-16T22:51:13Z",
+   "resolved_at": "2026-07-17T00:14:08Z",
+   "tripped": false
+  },
+  {
+   "id": "ph5nns5y4gxj",
+   "name": "Disruption with some GitHub services",
+   "impact": "major",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-07-20T00:25:09Z",
+   "resolved_at": "2026-07-20T01:46:02Z",
+   "tripped": false
+  },
+  {
+   "id": "fd7j2mw8xw94",
+   "name": "Disruption with GPT 5.3 Codex",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-07-20T16:03:51Z",
+   "resolved_at": "2026-07-20T18:37:08Z",
+   "tripped": false
+  },
+  {
+   "id": "g40zcbvchny4",
+   "name": "Some SSH connections using deploy keys are failing",
+   "impact": "critical",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-07-21T10:31:44Z",
+   "resolved_at": "2026-07-21T11:57:01Z",
+   "tripped": false
+  },
+  {
+   "id": "594m87r8sw13",
+   "name": "Incident With Blocked GitHub.com Traffic",
+   "impact": "none",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-07-24T11:00:00Z",
+   "resolved_at": "2026-07-24T11:00:00Z",
+   "tripped": false
+  },
+  {
+   "id": "jxd617hfwfq8",
+   "name": "Incident with Pull Requests",
+   "impact": "critical",
+   "components": [
+    "Pull Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-07-24T19:37:28Z",
+   "resolved_at": "2026-07-24T20:23:10Z",
+   "tripped": false
+  },
+  {
+   "id": "vv9vvksmj4s9",
+   "name": "Several GPT models degraded",
+   "impact": "major",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-07-25T09:42:28Z",
+   "resolved_at": "2026-07-25T10:11:16Z",
+   "tripped": false
+  },
+  {
+   "id": "fmmsrcg5x638",
+   "name": "Incident with GraphQL API Requests",
+   "impact": "minor",
+   "components": [
+    "API Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-07-27T03:53:19Z",
+   "resolved_at": "2026-07-27T04:09:10Z",
+   "tripped": false
+  },
+  {
+   "id": "dsrfymph7my0",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-07-29T20:07:07Z",
+   "resolved_at": "2026-07-29T21:51:26Z",
+   "tripped": false
+  },
+  {
+   "id": "9tpgqq1h4bs7",
+   "name": "Copilot model Claude Fable 5 experiencing elevated errors",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-07-30T09:07:42Z",
+   "resolved_at": "2026-07-30T10:12:15Z",
+   "tripped": false
+  },
+  {
+   "id": "kk183dslzdzd",
+   "name": "Degraded availability GPT 5.6 Luna",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-01T11:16:25Z",
+   "resolved_at": "2026-08-01T12:30:21Z",
+   "tripped": false
+  },
+  {
+   "id": "sj1tzyrx599x",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-01T18:03:05Z",
+   "resolved_at": "2026-08-01T18:44:28Z",
+   "tripped": false
+  },
+  {
+   "id": "7s119p1yxttr",
+   "name": "Incident with Copilot",
+   "impact": "minor",
+   "components": [
+    "Copilot"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-03T09:53:27Z",
+   "resolved_at": "2026-08-03T11:25:12Z",
+   "tripped": false
+  },
+  {
+   "id": "9wzhl5jr80jt",
+   "name": "Some Copilot Cloud Agent jobs not starting",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-05T11:38:57Z",
+   "resolved_at": "2026-08-05T13:00:25Z",
+   "tripped": false
+  },
+  {
+   "id": "1xqvzyv99skw",
+   "name": "Incident with Pages - Deployment Lag",
+   "impact": "minor",
+   "components": [
+    "Pages"
+   ],
+   "kind": "other services",
+   "created_at": "2026-08-06T15:03:55Z",
+   "resolved_at": "2026-08-06T16:22:59Z",
+   "tripped": false
+  },
+  {
+   "id": "s19bth7wzkf7",
+   "name": "Disruption with creation of fine grained personal access tokens",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-10T18:02:04Z",
+   "resolved_at": "2026-08-10T18:46:22Z",
+   "tripped": false
+  },
+  {
+   "id": "1t7x65n7kvt1",
+   "name": "Disruption with Copilot for access to some models",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-10T20:27:19Z",
+   "resolved_at": "2026-08-10T21:50:43Z",
+   "tripped": false
+  },
+  {
+   "id": "vm1w8zq95wkt",
+   "name": "Incident with GraphQL API Requests",
+   "impact": "minor",
+   "components": [
+    "API Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-08-11T14:50:40Z",
+   "resolved_at": "2026-08-11T20:06:56Z",
+   "tripped": false
+  },
+  {
+   "id": "76t89hbfb09h",
+   "name": "Incident with Pull Requests and Issues",
+   "impact": "minor",
+   "components": [
+    "Issues",
+    "Pull Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-08-12T16:16:18Z",
+   "resolved_at": "2026-08-12T16:41:18Z",
+   "tripped": false
+  },
+  {
+   "id": "lsvy8xsf0gxv",
+   "name": "Disruption with Login and Release Asset downloads",
+   "impact": "major",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-12T21:39:05Z",
+   "resolved_at": "2026-08-12T22:56:39Z",
+   "tripped": false
+  },
+  {
+   "id": "24t8gsgqx2qb",
+   "name": "Errors with the Fable 5 Model in Copilot",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-13T14:43:25Z",
+   "resolved_at": "2026-08-13T15:47:22Z",
+   "tripped": false
+  },
+  {
+   "id": "k8vbzwqjkxzn",
+   "name": "Incident with Webhooks",
+   "impact": "minor",
+   "components": [
+    "Git Operations",
+    "Issues",
+    "Packages",
+    "Pull Requests",
+    "Webhooks"
+   ],
+   "kind": "other services",
+   "created_at": "2026-08-13T14:45:40Z",
+   "resolved_at": "2026-08-13T15:36:34Z",
+   "tripped": false
+  },
+  {
+   "id": "pf25whpq58hh",
+   "name": "Disruption with GHEC Team Sync",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-13T16:21:33Z",
+   "resolved_at": "2026-08-13T18:27:54Z",
+   "tripped": false
+  },
+  {
+   "id": "bhbcjn4n3jzp",
+   "name": "Intermittent failures creating agent tasks",
+   "impact": "critical",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-20T14:43:01Z",
+   "resolved_at": "2026-08-21T00:37:20Z",
+   "tripped": false
+  },
+  {
+   "id": "wms44hv62t3p",
+   "name": "Degraded Git Operations over SSH",
+   "impact": "none",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-21T14:00:00Z",
+   "resolved_at": "2026-08-21T14:00:00Z",
+   "tripped": false
+  },
+  {
+   "id": "wt3hjqcrczfg",
+   "name": "Elevated errors on Fable 5 due to upstream provider",
+   "impact": "major",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-24T07:12:05Z",
+   "resolved_at": "2026-08-24T07:58:41Z",
+   "tripped": false
+  },
+  {
+   "id": "hcbtzksccj2f",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-26T15:09:03Z",
+   "resolved_at": "2026-08-26T16:07:52Z",
+   "tripped": false
+  },
+  {
+   "id": "5bn0vk444m1w",
+   "name": "Disruption with GitHub Billing",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-08-26T23:37:20Z",
+   "resolved_at": "2026-08-27T19:44:08Z",
+   "tripped": false
+  },
+  {
+   "id": "tx9qn4khd664",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "critical",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-27T10:04:52Z",
+   "resolved_at": "2026-08-27T12:12:58Z",
+   "tripped": false
+  },
+  {
+   "id": "7fxts6gmq5gr",
+   "name": "Elevated rate of errors for OpenAI models provided by Copilot",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-08-31T09:15:48Z",
+   "resolved_at": "2026-08-31T09:58:14Z",
+   "tripped": false
+  },
+  {
+   "id": "jk2dy5h9yp3m",
+   "name": "Delays in commit processing",
+   "impact": "minor",
+   "components": [
+    "Pull Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-09-01T15:00:22Z",
+   "resolved_at": "2026-09-01T16:01:21Z",
+   "tripped": false
+  },
+  {
+   "id": "ktdr5t0xwnhp",
+   "name": "Incident with Grok Copilot AI Model Provider",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-09-03T14:17:27Z",
+   "resolved_at": "2026-09-03T17:11:47Z",
+   "tripped": false
+  },
+  {
+   "id": "zw1hbx2yyhvr",
+   "name": "Disruption with Copilot Code Review",
+   "impact": "major",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-09-04T20:39:03Z",
+   "resolved_at": "2026-09-04T22:26:46Z",
+   "tripped": false
+  },
+  {
+   "id": "r05vk75c594j",
+   "name": "Degradation in repos contents API",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-09-04T22:02:15Z",
+   "resolved_at": "2026-09-04T22:23:34Z",
+   "tripped": false
+  },
+  {
+   "id": "qwdwmtqghpk5",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-09-15T09:47:15Z",
+   "resolved_at": "2026-09-15T11:17:22Z",
+   "tripped": false
+  },
+  {
+   "id": "bk7zgdcq7s9t",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-09-15T19:11:31Z",
+   "resolved_at": "2026-09-15T20:00:50Z",
+   "tripped": false
+  },
+  {
+   "id": "nlxnbqnkdzdl",
+   "name": "Degradation with Gemini 3.8 Flash",
+   "impact": "major",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-09-16T07:20:59Z",
+   "resolved_at": "2026-09-16T17:48:49Z",
+   "tripped": false
+  },
+  {
+   "id": "nvy2q96mcmyg",
+   "name": "Elevated rate of errors for OpenAI models provided by Copilot",
+   "impact": "minor",
+   "components": [
+    "Copilot AI Model Providers"
+   ],
+   "kind": "Copilot only",
+   "created_at": "2026-09-17T20:59:02Z",
+   "resolved_at": "2026-09-17T21:49:01Z",
+   "tripped": false
+  },
+  {
+   "id": "f6yrxnz5f7bs",
+   "name": "Incident with Pull Requests",
+   "impact": "minor",
+   "components": [
+    "Pull Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-09-20T22:13:37Z",
+   "resolved_at": "2026-09-20T23:22:16Z",
+   "tripped": false
+  },
+  {
+   "id": "8zc63m64hy36",
+   "name": "Incident across several services",
+   "impact": "minor",
+   "components": [
+    "API Requests"
+   ],
+   "kind": "other services",
+   "created_at": "2026-09-23T10:11:12Z",
+   "resolved_at": "2026-09-24T04:55:33Z",
+   "tripped": false
+  },
+  {
+   "id": "1dk955gg3bvz",
+   "name": "Disruption with billing information updates",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-09-24T16:51:32Z",
+   "resolved_at": "2026-09-24T20:41:12Z",
+   "tripped": false
+  },
+  {
+   "id": "169pg72gg9jr",
+   "name": "Copilot Code Review is unable to complete reviews",
+   "impact": "critical",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-09-28T21:16:39Z",
+   "resolved_at": "2026-09-28T22:08:20Z",
+   "tripped": false
+  },
+  {
+   "id": "c8466lzvnmsv",
+   "name": "Elevated request latency",
+   "impact": "minor",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-10-01T13:37:33Z",
+   "resolved_at": "2026-10-01T13:57:59Z",
+   "tripped": false
+  },
+  {
+   "id": "2kxnqcxcrr7f",
+   "name": "Disruption with some GitHub services",
+   "impact": "major",
+   "components": [],
+   "kind": "no components",
+   "created_at": "2026-10-05T23:47:45Z",
+   "resolved_at": "2026-10-06T01:32:43Z",
+   "tripped": false
+  }
+ ]
+}

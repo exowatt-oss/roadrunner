@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/dagger-engine-pr.service on a Roadrunner engine host (optional).
+# The pull_request engine. With DAGGER_PR_ENGINE_SOCKET=/run/dagger-engine-pr/buildkitd.sock
+# in /etc/roadrunner/roadrunner.env, ci-dagger sends every pull_request* run here (fail
+# closed: no socket = the PR run fails), so code from a pull request never reads or writes
+# the cache that push and deploy runs use on dagger-engine. Its own state dir, socket and
+# smaller GC budget (engine-pr.json, which also forbids InsecureRootCapabilities).
+#
+# DAGGER_PR_ENGINE_EXTRA_ARGS: extra container run flags. Suggested: a memory cap and
+# --oom-score-adj 500, so in a host-wide OOM the kernel kills a PR exec (or this engine,
+# losing only the PR cache) before the trusted engine.
+# Clean shutdown matters here too: SIGTERM with a grace period, never a forced removal.
+[Unit]
+Description=Roadrunner Dagger engine (pull_request runs)
+After=docker.service containerd.service network-online.target
+Wants=docker.service containerd.service network-online.target
+
+[Service]
+Environment=DAGGER_ENGINE_IMAGE=registry.dagger.io/engine:v0.21.10
+Environment=DAGGER_ENGINE_IMAGE_ID=
+Environment=DAGGER_PR_ENGINE_CONFIG=/opt/roadrunner/engine/config/engine-pr.json
+Environment=DAGGER_PR_ENGINE_STATE_DIR=/var/lib/roadrunner/dagger-engine-pr
+Environment=DAGGER_PR_ENGINE_EXTRA_ARGS=--oom-score-adj 500
+Environment=DAGGER_SOCKET_GROUP=dagger
+Environment=CONTAINER_CLI=docker
+EnvironmentFile=-/etc/roadrunner/roadrunner.env
+ExecStartPre=/bin/sh -c '$$CONTAINER_CLI image inspect "$$DAGGER_ENGINE_IMAGE" >/dev/null 2>&1 || $$CONTAINER_CLI pull "$$DAGGER_ENGINE_IMAGE"'
+ExecStartPre=/bin/sh -c '[ -z "$$DAGGER_ENGINE_IMAGE_ID" ] && exit 0; id=$$($$CONTAINER_CLI image inspect -f "{{.Id}}" "$$DAGGER_ENGINE_IMAGE" 2>/dev/null) || id=missing; case " $$DAGGER_ENGINE_IMAGE_ID " in *" $$id "*) exit 0 ;; esac; echo "$$DAGGER_ENGINE_IMAGE is $$id, not one of: $$DAGGER_ENGINE_IMAGE_ID" >&2; exit 1'
+ExecStartPre=-/bin/sh -c '$$CONTAINER_CLI stop --time 290 dagger-engine-pr'
+ExecStartPre=-/bin/sh -c '$$CONTAINER_CLI rm -f dagger-engine-pr'
+ExecStartPre=/bin/sh -c 'install -d -m 0750 -g "$$DAGGER_SOCKET_GROUP" /run/dagger-engine-pr && install -d -m 0700 "$$DAGGER_PR_ENGINE_STATE_DIR"'
+ExecStartPre=/bin/rm -f /run/dagger-engine-pr/buildkitd.sock
+ExecStartPre=/opt/roadrunner/engine/render-engine-config ${DAGGER_PR_ENGINE_CONFIG} /run/roadrunner/engine-pr.json
+ExecStart=/bin/sh -c 'exec $$CONTAINER_CLI run --rm --name dagger-engine-pr --privileged \
+  --stop-signal SIGTERM --stop-timeout 290 \
+  $$DAGGER_PR_ENGINE_EXTRA_ARGS \
+  -v "$$DAGGER_PR_ENGINE_STATE_DIR":/var/lib/dagger \
+  -v /run/dagger-engine-pr:/run/dagger \
+  -v /run/roadrunner/engine-pr.json:/etc/dagger/engine.json:ro \
+  -e DO_NOT_TRACK=1 \
+  "$$DAGGER_ENGINE_IMAGE" --addr unix:///run/dagger/buildkitd.sock'
+ExecStartPost=/bin/sh -c 'for i in $$(seq 1 120); do [ -S /run/dagger-engine-pr/buildkitd.sock ] && break; sleep 1; done; chgrp "$$DAGGER_SOCKET_GROUP" /run/dagger-engine-pr/buildkitd.sock && chmod 0660 /run/dagger-engine-pr/buildkitd.sock'
+ExecStop=/bin/sh -c '$$CONTAINER_CLI stop --time 290 dagger-engine-pr'
+TimeoutStopSec=300
+KillSignal=SIGTERM
+KillMode=mixed
+Restart=always
+RestartSec=5
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

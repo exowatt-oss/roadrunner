@@ -1,0 +1,35 @@
+# Roadrunner Caddyfile, rendered by install.sh --with-caddy into /etc/caddy/Caddyfile.
+# Placeholders: @ROADRUNNER_HOST@, @WOODPECKER_HOST@, @WEBHOOK_HOST@.
+# Caddy gets certificates from Let's Encrypt on its own. Each host needs a DNS record
+# that points here, and ports 80 and 443 must be reachable.
+
+# Console
+@ROADRUNNER_HOST@ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}
+
+# Woodpecker UI, API and OAuth callback
+@WOODPECKER_HOST@ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000 {
+		# Live logs stream over server-sent events.
+		flush_interval -1
+	}
+}
+
+# BEGIN webhook
+# Public webhook host: only POST /api/hook reaches Woodpecker. Everything else is a 404.
+@WEBHOOK_HOST@ {
+	@hook {
+		method POST
+		path /api/hook
+	}
+	handle @hook {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		respond 404
+	}
+}
+# END webhook

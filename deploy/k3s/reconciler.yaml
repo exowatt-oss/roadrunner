@@ -1,0 +1,137 @@
+# Reliability services from the roadrunner-tools image:
+#   wp-reconciler     gives every GitHub push and PR update a Woodpecker pipeline, even
+#                     when its webhook was lost (long-running).
+#   wp-ghost-sweeper  finalizes workflows left running after their agent died (every 5 min).
+# Both need WOODPECKER_TOKEN. install.sh keeps them scaled down or suspended until it is set.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wp-reconciler
+  labels:
+    app.kubernetes.io/name: wp-reconciler
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wp-reconciler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wp-reconciler
+    spec:
+      containers:
+        - name: reconciler
+          image: roadrunner-tools:local
+          imagePullPolicy: IfNotPresent
+          command: ["wp-reconciler", "--config", "/dev/null"]
+          envFrom:
+            - configMapRef:
+                name: roadrunner-config
+            - configMapRef:
+                name: roadrunner-env
+          env:
+            - name: RECONCILER_ROLE
+              value: primary
+            - name: WOODPECKER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: roadrunner-secrets
+                  key: WOODPECKER_TOKEN
+                  optional: true
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: roadrunner-secrets
+                  key: ROADRUNNER_GITHUB_TOKEN
+                  optional: true
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/roadrunner/reconciler
+      volumes:
+        - name: state
+          emptyDir: {}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ghost-sweeper-state
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: wp-ghost-sweeper
+  labels:
+    app.kubernetes.io/name: wp-ghost-sweeper
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: wp-ghost-sweeper
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: sweeper
+              image: roadrunner-tools:local
+              imagePullPolicy: IfNotPresent
+              command: ["wp-ghost-sweeper", "--config", "/dev/null"]
+              envFrom:
+                - configMapRef:
+                    name: roadrunner-config
+              env:
+                - name: WOODPECKER_GRPC_ADDR
+                  value: woodpecker-server:9000
+                - name: WOODPECKER_METRICS_URL
+                  value: http://woodpecker-server:9001/metrics
+                - name: STATE_DIR
+                  value: /var/lib/roadrunner/ghost-sweeper
+                - name: WOODPECKER_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: roadrunner-secrets
+                      key: WOODPECKER_TOKEN
+                      optional: true
+                - name: WOODPECKER_AGENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: roadrunner-secrets
+                      key: WOODPECKER_AGENT_SECRET
+                - name: WOODPECKER_DATABASE_DATASOURCE
+                  valueFrom:
+                    secretKeyRef:
+                      name: roadrunner-secrets
+                      key: WOODPECKER_DATABASE_DATASOURCE
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: state
+                  mountPath: /var/lib/roadrunner/ghost-sweeper
+          volumes:
+            - name: state
+              persistentVolumeClaim:
+                claimName: ghost-sweeper-state

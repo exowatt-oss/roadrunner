@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+# SPDX-License-Identifier: Apache-2.0
+#
+# Roadrunner engine tools image: wp-reconciler, wp-ghost-sweeper, roadrunner-interlock,
+# ci-dagger, ci-deploy-lock, ci-disk-prune and render-engine-config, with the Dagger CLI,
+# curl, git and openssh-client.
+#
+# Build context is the repository root:
+#   docker build -f engine/Dockerfile.tools -t roadrunner-tools .
+#   nerdctl build -f engine/Dockerfile.tools -t roadrunner-tools .
+#
+# Build args:
+#   GO_VERSION      Go toolchain image tag (wp-ghost-sweeper's go.mod needs Go 1.27,
+#                   the minimum of the Woodpecker v3.20 agent RPC module it links)
+#   PYTHON_VERSION  runtime image tag
+#   DAGGER_VERSION  Dagger CLI for ci-dagger; match the engine image (empty: no CLI)
+ARG GO_VERSION=1.27
+ARG PYTHON_VERSION=3.13
+
+FROM golang:${GO_VERSION}-alpine AS build
+ENV CGO_ENABLED=0 GOFLAGS=-trimpath
+WORKDIR /src
+COPY engine/wp-ghost-sweeper/go.mod engine/wp-ghost-sweeper/go.sum ./engine/wp-ghost-sweeper/
+RUN cd engine/wp-ghost-sweeper && go mod download
+COPY engine/wp-ghost-sweeper/ ./engine/wp-ghost-sweeper/
+RUN mkdir -p /out && cd engine/wp-ghost-sweeper && go build -ldflags="-s -w" -o /out/wp-ghost-sweeper .
+# roadrunner-interlock: built from interlock/cmd/roadrunner-interlock when the module ships it.
+COPY interlock/ ./interlock/
+RUN cd interlock && \
+    if [ -d cmd/roadrunner-interlock ]; then \
+      go build -ldflags="-s -w" -o /out/roadrunner-interlock ./cmd/roadrunner-interlock; \
+    else \
+      echo "interlock: no cmd/roadrunner-interlock in this tree; the image ships without it"; \
+    fi
+
+FROM python:${PYTHON_VERSION}-slim
+ARG DAGGER_VERSION=0.21.10
+LABEL org.opencontainers.image.title="roadrunner-tools" \
+      org.opencontainers.image.description="Roadrunner engine host and reliability tools" \
+      org.opencontainers.image.source="https://github.com/exowatt-oss/roadrunner" \
+      org.opencontainers.image.licenses="Apache-2.0"
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git openssh-client util-linux \
+ && rm -rf /var/lib/apt/lists/*
+RUN if [ -n "$DAGGER_VERSION" ]; then \
+      curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR=/usr/local/bin DAGGER_VERSION="$DAGGER_VERSION" sh; \
+    fi
+COPY --from=build /out/ /usr/local/bin/
+COPY engine/ci-dagger engine/ci-deploy-lock engine/ci-disk-prune engine/render-engine-config engine/wp-reconciler /opt/roadrunner/engine/
+COPY engine/config/ /opt/roadrunner/engine/config/
+RUN chmod 0755 /opt/roadrunner/engine/ci-dagger /opt/roadrunner/engine/ci-deploy-lock \
+      /opt/roadrunner/engine/ci-disk-prune /opt/roadrunner/engine/render-engine-config \
+      /opt/roadrunner/engine/wp-reconciler \
+ && for f in ci-dagger ci-deploy-lock ci-disk-prune render-engine-config wp-reconciler; do \
+      ln -s /opt/roadrunner/engine/$f /usr/local/bin/$f; \
+    done \
+ && useradd --system --create-home --home-dir /var/lib/roadrunner --shell /usr/sbin/nologin roadrunner \
+ && install -d -o roadrunner -g roadrunner /var/lib/roadrunner/reconciler /var/lib/roadrunner/ghost-sweeper \
+ && install -d -m 0555 /var/lib/roadrunner/ci-dagger-cwd
+USER roadrunner
+WORKDIR /var/lib/roadrunner
+ENV PYTHONUNBUFFERED=1
+CMD ["wp-reconciler"]

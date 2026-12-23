@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# A sweep every ~5 min (jittered). Two queue-absent samples at least CONFIRM_GAP (5 min)
+# apart confirm a ghost, so most ghosts are finalized on the second or third run after
+# they lose their agent.
+[Unit]
+Description=Roadrunner ghost workflow sweeper every 5 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+RandomizedDelaySec=45s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

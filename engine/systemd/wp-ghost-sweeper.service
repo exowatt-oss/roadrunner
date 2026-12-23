@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/wp-ghost-sweeper.service on the Woodpecker server host. One sweep
+# (oneshot), started by wp-ghost-sweeper.timer. Finalizes ghost workflows (agent lost)
+# through the server's own agent gRPC API, or the database when the agent row is gone.
+# Runs as root: it reads the server's agent secret and database DSN and stats step logs
+# in the server's log store; it writes only its state dir and its metrics textfile.
+#
+# Settings: /etc/roadrunner/roadrunner.env (WOODPECKER_URL, WOODPECKER_GRPC_ADDR, ...),
+# secrets.env (WOODPECKER_TOKEN, WOODPECKER_AGENT_SECRET, WOODPECKER_DATABASE_DATASOURCE)
+# and the optional sweeper file /etc/roadrunner/ghost-sweeper.env (LOG_DIR, MAX_PER_RUN,
+# DRY_RUN, the guard-rail seconds). The environment wins over the file.
+[Unit]
+Description=Roadrunner ghost workflow sweeper (wp-ghost-sweeper)
+After=network-online.target woodpecker-server.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/roadrunner/roadrunner.env
+EnvironmentFile=/etc/roadrunner/secrets.env
+ExecStart=/opt/roadrunner/bin/wp-ghost-sweeper --config /etc/roadrunner/ghost-sweeper.env
+# The binary caps itself at 4 min.
+TimeoutStartSec=300
+Nice=10
+StateDirectory=roadrunner/ghost-sweeper
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=-/var/lib/roadrunner/textfile
+# Search the server's 0700 log store; replace the metrics textfile.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE
+MemoryMax=256M

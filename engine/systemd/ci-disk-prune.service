@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Frees disk on an engine host when usage crosses PRUNE_THRESHOLD_PCT (engine/ci-disk-prune).
+[Unit]
+Description=Roadrunner disk prune (stale workspaces, container garbage, Dagger cache GC)
+After=docker.service containerd.service dagger-engine.service dagger-engine-pr.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/roadrunner/roadrunner.env
+Environment=PATH=/opt/roadrunner/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/opt/roadrunner/engine/ci-disk-prune
+TimeoutStartSec=3600

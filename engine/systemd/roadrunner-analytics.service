@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# /etc/systemd/system/roadrunner-analytics.service, started every minute by roadrunner-analytics.timer.
+# One analytics collection pass: pulls finished pipelines into the analytics store (python -m app.analytics collect). Off when ANALYTICS_ENABLED=false.
+# Uses the console backend's code and virtualenv; same settings as roadrunner-console.
+# Before the first run: python -m app.analytics migrate (as the roadrunner user).
+[Unit]
+Description=Roadrunner analytics collection
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=roadrunner
+Group=roadrunner
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/roadrunner/roadrunner.env
+EnvironmentFile=/etc/roadrunner/secrets.env
+WorkingDirectory=/opt/roadrunner/console/backend
+ExecStart=/opt/roadrunner/console/backend/.venv/bin/python -m app.analytics collect
+# A tick must finish well inside the next one.
+TimeoutStartSec=300
+Nice=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

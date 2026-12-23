@@ -1,0 +1,95 @@
+{
+  "id": 381,
+  "number": 17,
+  "status": "running",
+  "event": "push",
+  "commit": "a5a29785bb6acdca76ecc8866e4b932731816e15",
+  "branch": "main",
+  "created": 1791345850,
+  "started": 1791345855,
+  "finished": 0,
+  "workflows": [
+    {
+      "id": 263,
+      "pid": 1,
+      "name": "ci",
+      "state": "success",
+      "started": 1791345855,
+      "finished": 1791345914,
+      "agent_id": 2,
+      "error": null,
+      "children": [
+        {
+          "id": 776,
+          "pid": 3,
+          "ppid": 1,
+          "name": "clone",
+          "state": "success",
+          "type": "clone",
+          "started": 1791345857,
+          "finished": 1791345859,
+          "exit_code": 0
+        },
+        {
+          "id": 777,
+          "pid": 4,
+          "ppid": 1,
+          "name": "backend",
+          "state": "success",
+          "type": "commands",
+          "started": 1791345859,
+          "finished": 1791345914,
+          "exit_code": 0
+        },
+        {
+          "id": 778,
+          "pid": 5,
+          "ppid": 1,
+          "name": "frontend",
+          "state": "success",
+          "type": "commands",
+          "started": 1791345914,
+          "finished": 1791345914,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "id": 264,
+      "pid": 2,
+      "name": "deploy",
+      "state": "pending",
+      "started": null,
+      "finished": null,
+      "agent_id": 2,
+      "error": null,
+      "children": [
+        {
+          "id": 779,
+          "pid": 6,
+          "ppid": 2,
+          "name": "clone",
+          "state": "pending",
+          "type": "clone",
+          "started": null,
+          "finished": null,
+          "exit_code": 0
+        },
+        {
+          "id": 780,
+          "pid": 7,
+          "ppid": 2,
+          "name": "failsafe-deploy",
+          "state": "pending",
+          "type": "commands",
+          "started": null,
+          "finished": null,
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "queue_running": [
+    "264"
+  ]
+}

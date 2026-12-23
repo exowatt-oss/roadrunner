@@ -1,0 +1,224 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# ci-dagger: the one entry point Woodpecker steps (and humans, when the forge is
+# down) use to run a Dagger CI module on a Roadrunner engine host.
+#
+#   ci-dagger [<vX.Y.Z>] <function> [args...]
+#   ci-dagger ci --src=. --repo=my-service --ssh-agent="$SSH_AUTH_SOCK"
+#   ci-dagger v0.18.0 ci --src=. --repo=my-service
+#
+# Module:  CI_DAGGER_MODULE (default github.com/exowatt-oss/ci-dagger@v0.18.0).
+#          A leading vX.Y.Z argument replaces the module's version.
+#          CI_DAGGER_MIRROR=<path to a bare git mirror of the module> resolves the
+#          module from that local mirror instead (no forge fetch for pipeline code);
+#          each tag is exported once, read-only, under CI_DAGGER_MODROOT.
+# Engine:  _EXPERIMENTAL_DAGGER_RUNNER_HOST, default unix:///run/dagger-engine/buildkitd.sock.
+#          pull_request* events go to DAGGER_PR_ENGINE_SOCKET when it is set (fail
+#          closed: no socket = no run), so unmerged code never touches the cache that
+#          push and deploy runs use.
+# Cloud:   DAGGER_CLOUD_TOKEN* are unset unless ROADRUNNER_ALLOW_DAGGER_CLOUD=1.
+# Traces:  OTLP export only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+# Lock:    CI_DEPLOY_LOCK_HOST set + a deploy call (--lock-held=true in the args, or
+#          CI_DEPLOY_LOCK_NAME set) = the run holds a cross-host lock (ci-deploy-lock).
+# Proxies: CI_NPM_REGISTRY / CI_PYPI_INDEX, when set, are passed as --npm-registry /
+#          --pypi-index to the module functions that take them. CI_REGISTRY_MIRROR is
+#          an engine setting (see render-engine-config); it is only exported here.
+set -euo pipefail
+
+die() { echo "ci-dagger: $*" >&2; exit 2; }
+
+# ---- host defaults ----------------------------------------------------------------
+# Woodpecker's local backend gives steps only the pipeline's environment, so host-wide
+# settings come from CI_DAGGER_ENV_FILE (default /etc/roadrunner/roadrunner.env).
+# Only CI_*, DAGGER_*, OTEL_*, ROADRUNNER_* and _EXPERIMENTAL_DAGGER_RUNNER_HOST keys
+# are read, as plain KEY=value lines (never sourced), and never over a value the
+# step already set. secrets.env is never read here.
+env_file="${CI_DAGGER_ENV_FILE:-/etc/roadrunner/roadrunner.env}"
+if [[ -r "$env_file" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line#"${line%%[![:space:]]*}"}"; line="${line#export }"
+    [[ "$line" =~ ^(CI_[A-Z0-9_]*|DAGGER_[A-Z0-9_]*|OTEL_[A-Z0-9_]*|ROADRUNNER_[A-Z0-9_]*|_EXPERIMENTAL_DAGGER_RUNNER_HOST)=(.*)$ ]] || continue
+    k="${BASH_REMATCH[1]}"; v="${BASH_REMATCH[2]}"
+    [[ -z "${!k+x}" ]] || continue
+    if [[ "$v" =~ ^\"(.*)\"$ || "$v" =~ ^\'(.*)\'$ ]]; then v="${BASH_REMATCH[1]}"; fi
+    export "$k=$v"
+  done <"$env_file"
+fi
+
+DEFAULT_MODULE="github.com/exowatt-oss/ci-dagger@v0.18.0"
+module="${CI_DAGGER_MODULE:-$DEFAULT_MODULE}"
+mod_path="${module%@*}"
+ver=""
+[[ "$module" == *@* ]] && ver="${module##*@}"
+
+if [[ "${1:-}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  ver="$1"; shift
+fi
+[[ $# -ge 1 ]] || die "usage: ci-dagger [<vX.Y.Z>] <function> [args...]"
+
+# ---- Dagger Cloud: off unless explicitly allowed ------------------------------
+if [[ "${ROADRUNNER_ALLOW_DAGGER_CLOUD:-0}" != 1 ]]; then
+  if [[ -n "${DAGGER_CLOUD_TOKEN:-}${DAGGER_CLOUD_TOKEN_ENGINE:-}" ]]; then
+    echo "ci-dagger: DAGGER_CLOUD_TOKEN is set; unsetting it (ROADRUNNER_ALLOW_DAGGER_CLOUD=1 keeps it)" >&2
+  fi
+  unset DAGGER_CLOUD_TOKEN DAGGER_CLOUD_TOKEN_ENGINE DAGGER_CLOUD_URL DAGGER_CLOUD_ENGINE
+  creds="${XDG_CONFIG_HOME:-${HOME:-/nonexistent}/.config}/dagger/credentials.json"
+  [[ ! -e "$creds" ]] || die "found a Dagger Cloud login at $creds; remove it or set ROADRUNNER_ALLOW_DAGGER_CLOUD=1"
+fi
+export DO_NOT_TRACK=1 DAGGER_NO_NAG=1 DAGGER_NO_UPDATE_CHECK=1
+
+# ---- module: remote ref, or a local mirror -------------------------------------
+if [[ -n "${CI_DAGGER_MIRROR:-}" ]]; then
+  [[ -n "$ver" ]] || die "CI_DAGGER_MIRROR needs a version (CI_DAGGER_MODULE=<path>@vX.Y.Z or a vX.Y.Z argument)"
+  [[ -d "$CI_DAGGER_MIRROR" ]] || die "CI_DAGGER_MIRROR=$CI_DAGGER_MIRROR is not a directory"
+  MODROOT="${CI_DAGGER_MODROOT:-/var/cache/roadrunner/ci-dagger}"
+  mod="$MODROOT/$ver"
+  if [[ ! -f "$mod/dagger.json" ]]; then
+    mkdir -p "$MODROOT"
+    exec 9>"$MODROOT/.lock"; flock -w 120 9 || die "module lock timeout"
+    if [[ ! -f "$mod/dagger.json" ]]; then
+      if ! git --git-dir="$CI_DAGGER_MIRROR" rev-parse -q --verify "refs/tags/$ver^{commit}" >/dev/null; then
+        git --git-dir="$CI_DAGGER_MIRROR" fetch -q --prune origin '+refs/tags/*:refs/tags/*' '+refs/heads/*:refs/heads/*' ||
+          die "tag $ver not in $CI_DAGGER_MIRROR and fetch failed"
+      fi
+      tmp="$(mktemp -d "$MODROOT/.tmp.XXXXXX")"
+      git --git-dir="$CI_DAGGER_MIRROR" archive "$ver" | tar -x -C "$tmp"
+      chmod -R a-w "$tmp"; mv "$tmp" "$mod"
+    fi
+    exec 9>&-
+  fi
+  mod_desc="$ver ($(git --git-dir="$CI_DAGGER_MIRROR" rev-parse --short "$ver^{commit}" 2>/dev/null || echo ?), local mirror)"
+else
+  mod="$mod_path${ver:+@$ver}"
+  mod_desc="$mod"
+fi
+
+# ---- cache-stable sources ------------------------------------------------------
+# Dagger's host-directory digest includes file mtimes, and every Woodpecker run is a
+# fresh clone with new mtimes, so an identical tree would miss the cache. Pin every
+# file of the CI workspace to one constant time (1980-01-01, the reproducible-builds
+# convention) so cache keys depend on content only. Applied only to the Woodpecker
+# workspace (CI_WORKSPACE == cwd) or when CI_DAGGER_NORMALIZE_MTIME=1.
+if [[ "${CI_DAGGER_NORMALIZE_MTIME:-}" == 1 || ( -n "${CI_WORKSPACE:-}" && "$(pwd -P)" == "$(cd "$CI_WORKSPACE" && pwd -P)" ) ]]; then
+  find . -path ./.git -prune -o -exec touch -h -d @315532800 {} + 2>/dev/null ||
+    find . -path ./.git -prune -o -exec touch -h -t 198001010000.00 {} + 2>/dev/null || true
+fi
+
+# ---- engine ----------------------------------------------------------------------
+sock_url() { case "$1" in unix://*|tcp://*|ssh://*|*://*) printf '%s' "$1" ;; *) printf 'unix://%s' "$1" ;; esac; }
+export _EXPERIMENTAL_DAGGER_RUNNER_HOST="${_EXPERIMENTAL_DAGGER_RUNNER_HOST:-unix:///run/dagger-engine/buildkitd.sock}"
+
+# ---- pull_request isolation ----------------------------------------------------------
+# A pull_request* pipeline runs unmerged code inside the Dagger execs started below.
+# With DAGGER_PR_ENGINE_SOCKET set, such runs go to a separate engine (own state dir,
+# cache volumes and layer cache), never the trusted engine push and deploy runs use.
+# CI_DAGGER_PR_SECRET_MAP="<rw path>=<ro path> ..." swaps credential file paths in the
+# arguments for read-only ones (e.g. a dependency cache that a PR may read but never
+# write). Fail closed: a mapped read-only file that is missing stops the run.
+if [[ "${CI_PIPELINE_EVENT:-}" == pull_request* ]]; then
+  if [[ -n "${CI_DAGGER_PR_SECRET_MAP:-}" ]]; then
+    for pair in $CI_DAGGER_PR_SECRET_MAP; do
+      rw="${pair%%=*}"; ro="${pair#*=}"
+      [[ -n "$rw" && -n "$ro" && "$pair" == *=* ]] || die "bad CI_DAGGER_PR_SECRET_MAP entry: $pair"
+      args=(); used=0
+      for x in "$@"; do
+        # Normalise ro to rw first, then rw to ro, so the result is right even when
+        # one path is a prefix of the other. Quoted patterns match as literals.
+        y="${x//"$ro"/$rw}"; y="${y//"$rw"/$ro}"
+        args+=("$y"); [[ "$y" == *"$ro"* ]] && used=1
+      done
+      [[ "$used" == 0 || -r "$ro" ]] || die "pull_request run: $ro missing; not running with $rw"
+      set -- "${args[@]}"
+    done
+  fi
+  if [[ -n "${DAGGER_PR_ENGINE_SOCKET:-}" ]]; then
+    pr_host="$(sock_url "$DAGGER_PR_ENGINE_SOCKET")"
+    if [[ "$pr_host" == unix://* ]]; then
+      [[ -S "${pr_host#unix://}" ]] || die "pull_request run: PR engine socket ${pr_host#unix://} missing (dagger-engine-pr down?); not using the trusted engine"
+    fi
+    export _EXPERIMENTAL_DAGGER_RUNNER_HOST="$pr_host"
+    echo "ci-dagger: ${CI_PIPELINE_EVENT} run: PR engine ${pr_host}" >&2
+  fi
+fi
+
+# ---- telemetry: only when an OTLP endpoint is set ---------------------------------
+if [[ -n "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" ]]; then
+  export OTEL_EXPORTER_OTLP_PROTOCOL="${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}"
+  export OTEL_SERVICE_NAME="${OTEL_SERVICE_NAME:-roadrunner-ci-dagger}"
+  attrs="repo=${CI_REPO_NAME:-${CI_REPO:-unknown}}"
+  attrs+=",woodpecker.pipeline=${CI_PIPELINE_NUMBER:-manual}"
+  attrs+=",git.sha=${CI_COMMIT_SHA:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}"
+  attrs+=",woodpecker.workflow=${CI_WORKFLOW_NAME:-none},woodpecker.event=${CI_PIPELINE_EVENT:-manual}"
+  attrs+=",git.branch=${CI_COMMIT_BRANCH:-${CI_COMMIT_SOURCE_BRANCH:-none}},ci.dagger.module=${ver:-unpinned}"
+  attrs+=",ci.lane=roadrunner,host.name=$(hostname)"
+  export OTEL_RESOURCE_ATTRIBUTES="${OTEL_RESOURCE_ATTRIBUTES:+$OTEL_RESOURCE_ATTRIBUTES,}${attrs}"
+else
+  unset OTEL_EXPORTER_OTLP_ENDPOINT OTEL_EXPORTER_OTLP_TRACES_ENDPOINT OTEL_EXPORTER_OTLP_LOGS_ENDPOINT OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
+fi
+
+# ---- optional package proxies ----------------------------------------------------
+# Added only when set, only to functions known to take the flag, and only when the
+# caller did not pass it already. Override the function lists with
+# CI_DAGGER_NPM_FUNCTIONS / CI_DAGGER_PYPI_FUNCTIONS.
+NPM_FUNCS="${CI_DAGGER_NPM_FUNCTIONS:-ci npm bun pnpm deploy-static s-3-site npm-publish cf-worker}"
+PYPI_FUNCS="${CI_DAGGER_PYPI_FUNCTIONS:-ci python-uv python-plain deploy-docs devpi-publish}"
+has_arg() { local a; for a in "${@:2}"; do [[ "$a" == "$1" || "$a" == "$1="* ]] && return 0; done; return 1; }
+in_list() { [[ " $2 " == *" $1 "* ]]; }
+fn="$1"
+if [[ -n "${CI_NPM_REGISTRY:-}" ]] && in_list "$fn" "$NPM_FUNCS" && ! has_arg --npm-registry "$@"; then
+  set -- "$@" "--npm-registry=$CI_NPM_REGISTRY"
+fi
+if [[ -n "${CI_PYPI_INDEX:-}" ]] && in_list "$fn" "$PYPI_FUNCS" && ! has_arg --pypi-index "$@"; then
+  set -- "$@" "--pypi-index=$CI_PYPI_INDEX"
+fi
+[[ -z "${CI_REGISTRY_MIRROR:-}" ]] || export CI_REGISTRY_MIRROR
+
+echo "ci-dagger: module ${mod_desc} via ${_EXPERIMENTAL_DAGGER_RUNNER_HOST}" >&2
+
+# ---- no caller-side user defaults --------------------------------------------------
+# Dagger >= v0.19 fills every argument a call omits from a `.env` found walking up from
+# the CLI's working directory ("user defaults"). The working directory is the checkout,
+# so a pull request could add one, and a Secret or Socket default is a host reference
+# (file:///... of an agent secret). So dagger runs from a root-owned empty directory
+# with no .env above it, and the only host-path argument, --src, is made absolute first.
+# Fail closed if that directory is missing, writable, or has a .env above it.
+NEUTRAL_CWD="${CI_DAGGER_NEUTRAL_CWD:-/var/lib/roadrunner/ci-dagger-cwd}"
+src_args=(); prev=""
+for x in "$@"; do
+  if [[ "$prev" == --src ]]; then
+    [[ "$x" == /* ]] || x="$(cd -- "$x" && pwd -P)" || die "--src $x: not a directory"
+  elif [[ "$x" == --src=* && "${x#--src=}" != /* ]]; then
+    x="--src=$(cd -- "${x#--src=}" && pwd -P)" || die "$x: not a directory"
+  fi
+  src_args+=("$x"); prev="$x"
+done
+set -- "${src_args[@]}"
+d="$NEUTRAL_CWD"
+[[ -d "$d" && ! -w "$d" ]] || die "$NEUTRAL_CWD missing or writable by $(id -un); create it root-owned and empty (install -d -m 0555 $NEUTRAL_CWD)"
+while :; do
+  [[ ! -e "$d/.env" ]] || die "found $d/.env above the neutral working directory; refusing (Dagger would read it as user defaults)"
+  [[ "$d" == / ]] && break
+  d="$(dirname -- "$d")"
+done
+cd "$NEUTRAL_CWD"
+
+# ---- cross-host deploy lock ------------------------------------------------------
+# A per-host flock only serialises deploys on one engine host. With several hosts the
+# same repo could deploy on two at once, and an older commit finishing last is a
+# rollback. With CI_DEPLOY_LOCK_HOST set, a deploy call holds the repo's lock on that
+# host for as long as it runs (ci-deploy-lock). Unreachable lock host = no deploy.
+if [[ -n "${CI_DEPLOY_LOCK_HOST:-}" ]] && { [[ -n "${CI_DEPLOY_LOCK_NAME:-}" ]] || has_arg --lock-held=true "$@"; }; then
+  lock_repo="${CI_DEPLOY_LOCK_NAME:-$(printf '%s\n' "$@" | sed -n 's/^--repo=//p' | head -1)}"
+  lock_repo="${lock_repo:-${CI_REPO:-unknown}}"
+  lock_name=$(printf '%s' "$lock_repo" | tr 'A-Z/' 'a-z_' | tr -cd 'a-z0-9._-')
+  lock_bin="${CI_DEPLOY_LOCK_BIN:-}"
+  if [[ -z "$lock_bin" ]]; then
+    self_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+    if [[ -x "$self_dir/ci-deploy-lock" ]]; then lock_bin="$self_dir/ci-deploy-lock"
+    else lock_bin="$(command -v ci-deploy-lock)" || die "ci-deploy-lock not found (set CI_DEPLOY_LOCK_BIN)"
+    fi
+  fi
+  exec "$lock_bin" run "$lock_name" -- dagger --progress=plain call -m "$mod" "$@"
+fi
+exec dagger --progress=plain call -m "$mod" "$@"

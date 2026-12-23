@@ -1,0 +1,40 @@
+{
+ "_doc": "Human labels, independent of the watcher rules. actions_outages: GitHub Actions incidents in the 90-day window that the watcher MUST trip on (value = note; 'retroactive' = posted after the fact, undetectable live). other_actions: other incidents that touched Actions (tripping is acceptable, reported). drills: our own simulated outages (ecr-image.yml disabled). Everything else in the window is a non-Actions incident and must never trip.",
+ "actions_outages": {
+  "cstx3v63mklm": "Jul 9: delays starting Actions runs",
+  "q27ttsnp0x4g": "Jul 13: Actions runs failing to start",
+  "8vfyvq16hzh9": "Jul 19-20: Incident with GitHub Actions",
+  "20frdtvv3yg6": "Jul 22: hosted runners disruption",
+  "s65j9gslmfm8": "Jul 25: Incident with Actions (morning)",
+  "pz7g535gbs6p": "Jul 25: Actions run failures and delays",
+  "qcvjkzcs7j74": "Aug 6-7: Incident with Actions",
+  "zkxwbgr0cnmx": "Aug 17: Incident with GitHub.com (Actions major outage)",
+  "lyppgxbq1nyk": "Aug 24: Actions delays in starting runs",
+  "y1t7p9fzrlj2": "Aug 26: Incident with Actions (major)",
+  "kfspvrz14xr0": "Aug 26-27: Incident with Actions and Pull Requests",
+  "0rn90wk115q9": "Sep 13: several services incl. Actions",
+  "2dpbcq5j165n": "Oct 1: Actions job delays",
+  "dqn46wtvbdzv": "retroactive",
+  "3q1yb5m7ltvb": "Oct 5: Incident with Actions (major)"
+ },
+ "other_actions": {
+  "zq3c1jst2vkq": "Jul 23: latency across services incl. Actions",
+  "yjysg0xrl67m": "Jul 24: disruption incl. Actions",
+  "75g5xmzptjqb": "Jul 29: Incident with Actions (partial outage, 14 min)",
+  "bmpybhnrky3x": "Aug 18: runner group / runner permission API failures",
+  "gx7js8bd0jpz": "Aug 18: Incident with Actions (no component marked)",
+  "kzh5j0mt7qwc": "Sep 14: larger-runner jobs slow to start (we use none)"
+ },
+ "drills": [
+  {
+   "name": "failsafe drill attempt 1 (ecr-image.yml disabled, web-app #94)",
+   "start": "2026-10-06T00:36:00Z",
+   "end": "2026-10-06T01:20:00Z"
+  },
+  {
+   "name": "failsafe drill attempt 2 (ecr-image.yml disabled, web-app #97)",
+   "start": "2026-10-06T01:10:00Z",
+   "end": "2026-10-06T01:40:00Z"
+  }
+ ]
+}

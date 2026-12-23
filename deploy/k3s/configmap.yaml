@@ -1,0 +1,22 @@
+# Static settings shared by every Roadrunner pod, plus the Dagger engine config.
+# Per-install settings come from ConfigMap/roadrunner-env, which install.sh writes from .env.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: roadrunner-config
+data:
+  WOODPECKER_URL: http://woodpecker-server:8000
+  PYTHONUNBUFFERED: "1"
+  DO_NOT_TRACK: "1"
+  # Dagger engine config, mounted at /etc/dagger/engine.json. The cache budget fits the
+  # 50Gi volume in dagger-engine.yaml: raise both together.
+  engine.json: |
+    {
+      "logLevel": "info",
+      "gc": {
+        "reservedSpace": "5GB",
+        "maxUsedSpace": "40GB",
+        "minFreeSpace": "15%",
+        "sweepSize": "5GB"
+      }
+    }

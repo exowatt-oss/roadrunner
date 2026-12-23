@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# ci-disk-prune: frees disk on a Roadrunner engine host when usage of PRUNE_PATH is at
+# or above PRUNE_THRESHOLD_PCT. Run by ci-disk-prune.timer, as root. Never restarts
+# anything and never touches a running workflow.
+#
+# Order (cheapest loss first, stops as soon as the disk is below the threshold):
+#   1. Woodpecker workspaces left behind by an agent crash (older than WORK_MAX_AGE_MIN).
+#   2. Stopped containers and dangling images (Docker, or containerd through nerdctl).
+#   3. Package cache and archived journal files.
+#   4. Dagger / BuildKit cache: each engine re-applies its own GC policy (unused
+#      cache entries only; safe while workflows run). The PR engine goes first.
+#
+# Environment (the systemd unit loads /etc/roadrunner/roadrunner.env):
+#   PRUNE_THRESHOLD_PCT  start pruning at this usage (default 80)
+#   PRUNE_PATH           filesystem to watch (default /)
+#   PRUNE_ALWAYS=1       run steps 1-3 even below the threshold
+#   WOODPECKER_WORK_DIR  local-backend workspaces (default /var/lib/roadrunner/work)
+#   WORK_MAX_AGE_MIN     a workspace older than this is stale (default 1440)
+#   DAGGER_ENGINE_SOCKETS  space-separated engine sockets, PR engine first
+#                        (default /run/dagger-engine-pr/buildkitd.sock /run/dagger-engine/buildkitd.sock)
+#   JOURNAL_MAX_SIZE     journal vacuum size (default 2G)
+set -u
+
+THRESHOLD="${PRUNE_THRESHOLD_PCT:-80}"
+PRUNE_PATH="${PRUNE_PATH:-/}"
+WORK="${WOODPECKER_WORK_DIR:-/var/lib/roadrunner/work}"
+WORK_MAX_AGE_MIN="${WORK_MAX_AGE_MIN:-1440}"
+SOCKETS="${DAGGER_ENGINE_SOCKETS:-/run/dagger-engine-pr/buildkitd.sock /run/dagger-engine/buildkitd.sock}"
+JOURNAL_MAX_SIZE="${JOURNAL_MAX_SIZE:-2G}"
+
+log() { echo "ci-disk-prune: $*"; }
+used() { df -P -k "$PRUNE_PATH" | awk 'NR==2 {print $3}'; }
+pct() { df -P "$PRUNE_PATH" | awk 'NR==2 {gsub("%", "", $5); print $5}'; }
+full() { [ "$(pct)" -ge "$THRESHOLD" ]; }
+
+before=$(used)
+if ! full && [ "${PRUNE_ALWAYS:-0}" != 1 ]; then
+  log "$PRUNE_PATH at $(pct)% < ${THRESHOLD}%; nothing to do"
+  exit 0
+fi
+log "$PRUNE_PATH at $(pct)% (threshold ${THRESHOLD}%)"
+
+# 1. Stale workspaces. Live ones are younger than any workflow timeout.
+if [ -d "$WORK" ]; then
+  find "$WORK" -mindepth 1 -maxdepth 1 -mmin "+$WORK_MAX_AGE_MIN" -print -exec rm -rf {} + 2>/dev/null |
+    sed 's/^/ci-disk-prune: removed stale workspace /'
+fi
+
+# 2. Container runtime garbage. The engines run with --rm and their images are in use,
+#    so they are never dangling.
+if command -v docker >/dev/null 2>&1; then
+  docker container prune -f --filter until=24h >/dev/null 2>&1 || true
+  docker image prune -f >/dev/null 2>&1 || true
+fi
+if command -v nerdctl >/dev/null 2>&1; then
+  nerdctl container prune -f >/dev/null 2>&1 || true
+  nerdctl image prune -f >/dev/null 2>&1 || true
+fi
+
+# 3. Package cache and journal (journald caps itself; this vacuums archived files now).
+apt-get clean >/dev/null 2>&1 || true
+journalctl --vacuum-size="$JOURNAL_MAX_SIZE" --vacuum-time=30d >/dev/null 2>&1 || true
+
+# 4. Dagger cache, only while still above the threshold.
+if command -v dagger >/dev/null 2>&1; then
+  for sock in $SOCKETS; do
+    full || break
+    [ -S "$sock" ] || continue
+    log "$PRUNE_PATH at $(pct)% >= ${THRESHOLD}%: prune $sock (engine default policy)"
+    echo '{ engine { localCache { prune(useDefaultPolicy: true) } } }' |
+      (cd / && env _EXPERIMENTAL_DAGGER_RUNNER_HOST="unix://$sock" DO_NOT_TRACK=1 DAGGER_NO_NAG=1 \
+        DAGGER_NO_UPDATE_CHECK=1 timeout 1800 dagger query --progress=plain >/dev/null 2>&1) ||
+      log "prune of $sock failed (exit $?)" >&2
+  done
+fi
+
+after=$(used)
+log "$PRUNE_PATH $(pct)% used; freed $(( (before - after) / 1024 )) MiB"

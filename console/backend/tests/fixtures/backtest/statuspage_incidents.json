@@ -1,0 +1,6513 @@
+{
+ "source": "https://www.githubstatus.com",
+ "incidents": [
+  {
+   "id": "rl7f90w0n0gq",
+   "name": "Delays in copilot budget limits resets for some users",
+   "impact": "minor",
+   "created_at": "2026-07-01T10:51:33.331Z",
+   "monitoring_at": "2026-07-01T13:04:56.607Z",
+   "resolved_at": "2026-07-01T13:26:06.678Z",
+   "shortlink": "https://stspg.io/jy3yhfvwxpjh",
+   "updates": [
+    {
+     "at": "2026-07-01T10:51:33.530Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-01T11:44:02.387Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-01T12:42:09.941Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-01T13:04:56.607Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-01T13:05:17.907Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-01T13:26:06.678Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5bnwwg9tzd4q",
+   "name": "Incident with Pages",
+   "impact": "minor",
+   "created_at": "2026-07-02T16:54:10.130Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-02T18:25:24.658Z",
+   "shortlink": "https://stspg.io/wgv67m39tbml",
+   "updates": [
+    {
+     "at": "2026-07-02T16:54:10.255Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-02T16:56:46.958Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-02T17:57:15.004Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-02T18:25:24.658Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fz9sdc2q008p",
+   "name": "Actions and Codespaces APIs experiencing partial failures",
+   "impact": "major",
+   "created_at": "2026-07-07T14:14:39.966Z",
+   "monitoring_at": "2026-07-07T16:02:02.561Z",
+   "resolved_at": "2026-07-07T16:17:16.965Z",
+   "shortlink": "https://stspg.io/rmlwm65yzzjj",
+   "updates": [
+    {
+     "at": "2026-07-07T14:14:40.100Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T14:14:52.440Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T14:32:57.428Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T14:47:06.640Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T15:06:56.331Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T15:50:02.072Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T16:00:01.142Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Codespaces",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T16:02:02.561Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Codespaces",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-07T16:17:16.965Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Codespaces",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cstx3v63mklm",
+   "name": "Delays starting Actions runs",
+   "impact": "critical",
+   "created_at": "2026-07-09T04:34:24.871Z",
+   "monitoring_at": "2026-07-09T13:39:48.103Z",
+   "resolved_at": "2026-07-09T13:52:16.870Z",
+   "shortlink": "https://stspg.io/r6sj21r75r24",
+   "updates": [
+    {
+     "at": "2026-07-09T04:34:25.065Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T04:51:43.031Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T06:01:43.388Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T10:07:04.149Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T10:15:25.672Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T12:01:59.888Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T12:36:33.719Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T12:46:13.778Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T12:54:24.300Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T13:16:36.183Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T13:17:04.011Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T13:39:48.103Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T13:41:26.179Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-09T13:52:16.870Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "q27ttsnp0x4g",
+   "name": "Actions runs are experiencing failures to start",
+   "impact": "major",
+   "created_at": "2026-07-13T13:32:22.192Z",
+   "monitoring_at": "2026-07-13T13:39:27.250Z",
+   "resolved_at": "2026-07-13T13:53:57.036Z",
+   "shortlink": "https://stspg.io/t0tfsmbt70w7",
+   "updates": [
+    {
+     "at": "2026-07-13T13:32:22.327Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-13T13:32:44.537Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-13T13:39:27.250Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-13T13:53:57.036Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dfpfsngcwywf",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "created_at": "2026-07-14T08:21:17.628Z",
+   "monitoring_at": "2026-07-14T09:51:08.939Z",
+   "resolved_at": "2026-07-14T09:56:43.021Z",
+   "shortlink": "https://stspg.io/qd0t2882ckl9",
+   "updates": [
+    {
+     "at": "2026-07-14T08:21:17.715Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-14T08:22:37.117Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Codespaces",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-14T09:51:08.939Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Codespaces",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-14T09:56:43.021Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Codespaces",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ydpk76bj34z8",
+   "name": "Incident with Webhooks",
+   "impact": "minor",
+   "created_at": "2026-07-14T17:38:28.550Z",
+   "monitoring_at": "2026-07-14T17:55:50.642Z",
+   "resolved_at": "2026-07-14T18:01:57.000Z",
+   "shortlink": "https://stspg.io/zgnhmrp08tdy",
+   "updates": [
+    {
+     "at": "2026-07-14T17:38:28.636Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Webhooks",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-14T17:55:45.519Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Webhooks",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-14T17:55:50.642Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Webhooks",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-14T18:01:57.000Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Webhooks",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d35pngcy6sb9",
+   "name": "Disruption with some GitHub services",
+   "impact": "critical",
+   "created_at": "2026-07-16T09:13:51.604Z",
+   "monitoring_at": "2026-07-16T09:30:47.310Z",
+   "resolved_at": "2026-07-16T12:20:56.418Z",
+   "shortlink": "https://stspg.io/5c43kg01skdw",
+   "updates": [
+    {
+     "at": "2026-07-16T09:13:51.679Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-16T09:30:47.310Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-07-16T10:17:11.365Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-07-16T12:20:56.418Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "0f6hndclsk21",
+   "name": "Claude Fable 5 experiencing degraded performance",
+   "impact": "minor",
+   "created_at": "2026-07-16T21:05:43.275Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-16T22:04:49.503Z",
+   "shortlink": "https://stspg.io/vgv1m8xfnz3z",
+   "updates": [
+    {
+     "at": "2026-07-16T21:05:43.377Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-16T21:06:39.121Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-16T22:04:49.503Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gxycch3076xk",
+   "name": "Degraded REST API Availability",
+   "impact": "major",
+   "created_at": "2026-07-16T22:51:13.727Z",
+   "monitoring_at": "2026-07-17T00:00:47.214Z",
+   "resolved_at": "2026-07-17T00:14:08.536Z",
+   "shortlink": "https://stspg.io/pzvjh0wyg401",
+   "updates": [
+    {
+     "at": "2026-07-16T22:51:13.776Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-16T22:58:03.580Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-16T22:58:23.315Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-16T23:29:04.276Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-17T00:00:47.214Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-17T00:14:04.442Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-17T00:14:08.536Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "8vfyvq16hzh9",
+   "name": "Incident with GitHub Actions",
+   "impact": "critical",
+   "created_at": "2026-07-19T23:34:03.457Z",
+   "monitoring_at": "2026-07-20T03:34:48.538Z",
+   "resolved_at": "2026-07-20T04:44:03.085Z",
+   "shortlink": "https://stspg.io/w8d77c7t94zf",
+   "updates": [
+    {
+     "at": "2026-07-19T23:34:03.512Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-19T23:37:51.881Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-19T23:57:14.560Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T00:07:41.038Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T00:20:23.240Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T00:48:31.783Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T00:49:33.644Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T00:52:40.285Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T01:11:39.155Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T01:37:10.130Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T02:20:04.426Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "partial_outage"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T02:23:53.893Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T02:43:43.923Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T03:03:45.986Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T03:27:10.160Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T03:34:48.538Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T04:43:50.571Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T04:44:03.085Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ph5nns5y4gxj",
+   "name": "Disruption with some GitHub services",
+   "impact": "major",
+   "created_at": "2026-07-20T00:25:09.568Z",
+   "monitoring_at": "2026-07-20T00:25:49.712Z",
+   "resolved_at": "2026-07-20T01:46:02.453Z",
+   "shortlink": "https://stspg.io/2n2g6kzg67mh",
+   "updates": [
+    {
+     "at": "2026-07-20T00:25:09.597Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-20T00:25:49.712Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-07-20T00:26:10.695Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-07-20T01:15:30.992Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-20T01:45:49.212Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-20T01:46:02.453Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "fd7j2mw8xw94",
+   "name": "Disruption with GPT 5.3 Codex",
+   "impact": "minor",
+   "created_at": "2026-07-20T16:03:51.187Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-20T18:37:08.022Z",
+   "shortlink": "https://stspg.io/7ls47qxt8lpq",
+   "updates": [
+    {
+     "at": "2026-07-20T16:03:51.272Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T16:04:26.517Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T16:39:46.794Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T17:21:18.855Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T18:25:51.982Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-20T18:37:08.022Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g40zcbvchny4",
+   "name": "Some SSH connections using deploy keys are failing",
+   "impact": "critical",
+   "created_at": "2026-07-21T10:31:44.123Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-21T11:57:01.311Z",
+   "shortlink": "https://stspg.io/jczxclgm9znm",
+   "updates": [
+    {
+     "at": "2026-07-21T10:31:44.156Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-21T11:04:43.642Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-21T11:46:47.091Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-07-21T11:57:01.311Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "20frdtvv3yg6",
+   "name": "Disruption with actions hosted runners",
+   "impact": "minor",
+   "created_at": "2026-07-22T20:43:43.797Z",
+   "monitoring_at": "2026-07-22T22:01:57.549Z",
+   "resolved_at": "2026-07-22T22:09:26.957Z",
+   "shortlink": "https://stspg.io/hccgdw2k2b1q",
+   "updates": [
+    {
+     "at": "2026-07-22T20:43:43.871Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-22T20:47:02.375Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-22T22:01:51.972Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-22T22:01:57.549Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-22T22:09:26.957Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zq3c1jst2vkq",
+   "name": "Latency issues across a number of services",
+   "impact": "major",
+   "created_at": "2026-07-23T07:53:59.358Z",
+   "monitoring_at": "2026-07-23T09:39:11.833Z",
+   "resolved_at": "2026-07-23T09:39:19.558Z",
+   "shortlink": "https://stspg.io/syhr80rth84z",
+   "updates": [
+    {
+     "at": "2026-07-23T07:53:59.492Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T08:25:16.023Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T08:34:23.597Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:18:37.845Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:19:49.973Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:22:21.016Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:27:35.340Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:35:17.965Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:39:11.833Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-23T09:39:19.558Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "594m87r8sw13",
+   "name": "Incident With Blocked GitHub.com Traffic",
+   "impact": "none",
+   "created_at": "2026-07-24T11:00:00.000Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-24T11:00:00.000Z",
+   "shortlink": "https://stspg.io/dd1j7wg77hn9",
+   "updates": [
+    {
+     "at": "2026-07-24T11:00:00.000Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "yjysg0xrl67m",
+   "name": "Disruption with some GitHub services",
+   "impact": "major",
+   "created_at": "2026-07-24T16:17:31.499Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-24T17:36:50.993Z",
+   "shortlink": "https://stspg.io/j5c80shxqm53",
+   "updates": [
+    {
+     "at": "2026-07-24T16:17:31.584Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:19:39.348Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:20:10.002Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:22:37.945Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:26:47.181Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:27:51.934Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:28:37.283Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:40:27.946Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T16:41:59.232Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T17:16:44.181Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T17:24:27.324Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T17:36:50.993Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jxd617hfwfq8",
+   "name": "Incident with Pull Requests",
+   "impact": "critical",
+   "created_at": "2026-07-24T19:37:28.079Z",
+   "monitoring_at": "2026-07-24T20:02:39.236Z",
+   "resolved_at": "2026-07-24T20:23:10.319Z",
+   "shortlink": "https://stspg.io/sm1tp7kfm4vj",
+   "updates": [
+    {
+     "at": "2026-07-24T19:37:28.159Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T19:40:45.691Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T19:43:40.031Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T19:59:57.275Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T20:02:39.236Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-24T20:23:10.319Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s65j9gslmfm8",
+   "name": "Incident with Actions",
+   "impact": "minor",
+   "created_at": "2026-07-25T08:59:37.057Z",
+   "monitoring_at": "2026-07-25T09:13:09.336Z",
+   "resolved_at": "2026-07-25T09:25:30.607Z",
+   "shortlink": "https://stspg.io/vkt1mn9sny66",
+   "updates": [
+    {
+     "at": "2026-07-25T08:59:37.122Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T09:13:09.336Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T09:20:23.795Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T09:25:30.607Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vv9vvksmj4s9",
+   "name": "Several GPT models degraded",
+   "impact": "major",
+   "created_at": "2026-07-25T09:42:28.889Z",
+   "monitoring_at": "2026-07-25T10:04:39.601Z",
+   "resolved_at": "2026-07-25T10:11:16.738Z",
+   "shortlink": "https://stspg.io/vh0xxw69dr6v",
+   "updates": [
+    {
+     "at": "2026-07-25T09:42:28.945Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T09:48:30.969Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T10:04:39.601Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T10:11:16.738Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pz7g535gbs6p",
+   "name": "Actions run failures and delays",
+   "impact": "critical",
+   "created_at": "2026-07-25T12:31:50.959Z",
+   "monitoring_at": "2026-07-25T12:59:58.367Z",
+   "resolved_at": "2026-07-25T13:13:21.503Z",
+   "shortlink": "https://stspg.io/448g37mrq066",
+   "updates": [
+    {
+     "at": "2026-07-25T12:31:51.013Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T12:34:26.839Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T12:58:32.832Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T12:59:58.367Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T13:12:41.317Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-25T13:13:21.503Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fmmsrcg5x638",
+   "name": "Incident with GraphQL API Requests",
+   "impact": "minor",
+   "created_at": "2026-07-27T03:53:19.034Z",
+   "monitoring_at": "2026-07-27T04:09:01.497Z",
+   "resolved_at": "2026-07-27T04:09:10.590Z",
+   "shortlink": "https://stspg.io/vr201n49yl53",
+   "updates": [
+    {
+     "at": "2026-07-27T03:53:19.087Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-27T04:09:01.497Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-27T04:09:10.590Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "75g5xmzptjqb",
+   "name": "Incident with Actions",
+   "impact": "major",
+   "created_at": "2026-07-29T15:26:24.392Z",
+   "monitoring_at": "2026-07-29T15:40:35.731Z",
+   "resolved_at": "2026-07-29T16:00:54.006Z",
+   "shortlink": "https://stspg.io/8nsh6820sff9",
+   "updates": [
+    {
+     "at": "2026-07-29T15:26:24.457Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T15:34:07.587Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T15:40:35.731Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T16:00:54.006Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dsrfymph7my0",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "minor",
+   "created_at": "2026-07-29T20:07:07.951Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-29T21:51:26.803Z",
+   "shortlink": "https://stspg.io/tdw1hjz3lj91",
+   "updates": [
+    {
+     "at": "2026-07-29T20:07:08.018Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T20:07:43.768Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T20:18:18.929Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T20:38:32.363Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T21:08:31.620Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T21:51:15.966Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-29T21:51:26.803Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "9tpgqq1h4bs7",
+   "name": "Copilot model Claude Fable 5 experiencing elevated errors",
+   "impact": "minor",
+   "created_at": "2026-07-30T09:07:42.419Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-30T10:12:15.489Z",
+   "shortlink": "https://stspg.io/45g8r57kv3n9",
+   "updates": [
+    {
+     "at": "2026-07-30T09:07:42.478Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-30T09:17:26.637Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-30T10:11:55.043Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-07-30T10:12:15.489Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kk183dslzdzd",
+   "name": "Degraded availability GPT 5.6 Luna",
+   "impact": "minor",
+   "created_at": "2026-08-01T11:16:25.356Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-01T12:30:21.775Z",
+   "shortlink": "https://stspg.io/pj5lgggbc2rb",
+   "updates": [
+    {
+     "at": "2026-08-01T11:16:25.435Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T11:20:02.543Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T12:13:24.248Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T12:29:20.237Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T12:30:21.775Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sj1tzyrx599x",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "minor",
+   "created_at": "2026-08-01T18:03:05.539Z",
+   "monitoring_at": "2026-08-01T18:20:48.941Z",
+   "resolved_at": "2026-08-01T18:44:28.733Z",
+   "shortlink": "https://stspg.io/z58g1g529hzz",
+   "updates": [
+    {
+     "at": "2026-08-01T18:03:05.616Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T18:03:15.483Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T18:20:20.807Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T18:20:48.941Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T18:23:40.021Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-01T18:44:28.733Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7s119p1yxttr",
+   "name": "Incident with Copilot",
+   "impact": "minor",
+   "created_at": "2026-08-03T09:53:27.172Z",
+   "monitoring_at": "2026-08-03T11:19:04.001Z",
+   "resolved_at": "2026-08-03T11:25:12.371Z",
+   "shortlink": "https://stspg.io/y3tm8v1gmn85",
+   "updates": [
+    {
+     "at": "2026-08-03T09:53:27.252Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-03T09:54:22.985Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-03T10:35:19.914Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-03T11:19:04.001Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-03T11:25:12.371Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "9wzhl5jr80jt",
+   "name": "Some Copilot Cloud Agent jobs not starting",
+   "impact": "minor",
+   "created_at": "2026-08-05T11:38:57.684Z",
+   "monitoring_at": "2026-08-05T12:01:29.155Z",
+   "resolved_at": "2026-08-05T13:00:25.857Z",
+   "shortlink": "https://stspg.io/kxdh3hfxm3zl",
+   "updates": [
+    {
+     "at": "2026-08-05T11:38:57.748Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-05T12:01:29.155Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-05T12:10:46.467Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-05T13:00:25.857Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "1xqvzyv99skw",
+   "name": "Incident with Pages - Deployment Lag",
+   "impact": "minor",
+   "created_at": "2026-08-06T15:03:55.182Z",
+   "monitoring_at": "2026-08-06T15:50:51.844Z",
+   "resolved_at": "2026-08-06T16:22:59.638Z",
+   "shortlink": "https://stspg.io/b0n00sx9z3ht",
+   "updates": [
+    {
+     "at": "2026-08-06T15:03:55.261Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T15:50:51.844Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T16:22:59.638Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qcvjkzcs7j74",
+   "name": "Incident with Actions",
+   "impact": "critical",
+   "created_at": "2026-08-06T15:22:49.029Z",
+   "monitoring_at": "2026-08-07T00:06:24.906Z",
+   "resolved_at": "2026-08-07T02:04:44.460Z",
+   "shortlink": "https://stspg.io/rcz3fcm83sff",
+   "updates": [
+    {
+     "at": "2026-08-06T15:22:49.100Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T15:41:10.535Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T15:45:14.821Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T15:53:22.125Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T16:19:30.322Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T16:27:01.865Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T16:27:47.096Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T16:33:31.419Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T17:02:43.449Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T17:40:22.051Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T18:11:41.650Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T18:46:37.400Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T19:43:21.502Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T20:34:17.618Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T21:30:42.677Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T22:18:09.797Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-06T23:13:30.825Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T00:01:15.259Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T00:01:26.921Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "major_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T00:05:05.379Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T00:06:24.906Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T00:59:01.958Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T02:03:41.768Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-07T02:04:44.460Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s19bth7wzkf7",
+   "name": "Disruption with creation of fine grained personal access tokens",
+   "impact": "minor",
+   "created_at": "2026-08-10T18:02:04.368Z",
+   "monitoring_at": "2026-08-10T18:21:41.742Z",
+   "resolved_at": "2026-08-10T18:46:22.280Z",
+   "shortlink": "https://stspg.io/tjf46x5zq25c",
+   "updates": [
+    {
+     "at": "2026-08-10T18:02:04.415Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T18:09:36.323Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T18:21:41.742Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T18:22:18.446Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T18:46:22.280Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "1t7x65n7kvt1",
+   "name": "Disruption with Copilot for access to some models",
+   "impact": "minor",
+   "created_at": "2026-08-10T20:27:19.712Z",
+   "monitoring_at": "2026-08-10T20:39:11.678Z",
+   "resolved_at": "2026-08-10T21:50:43.756Z",
+   "shortlink": "https://stspg.io/4x5bd0ghzy0x",
+   "updates": [
+    {
+     "at": "2026-08-10T20:27:19.758Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T20:39:11.678Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T20:49:46.186Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T21:19:06.324Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T21:50:40.155Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-10T21:50:43.756Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "vm1w8zq95wkt",
+   "name": "Incident with GraphQL API Requests",
+   "impact": "minor",
+   "created_at": "2026-08-11T14:50:40.228Z",
+   "monitoring_at": "2026-08-11T16:49:34.107Z",
+   "resolved_at": "2026-08-11T20:06:56.575Z",
+   "shortlink": "https://stspg.io/3xn46bst0bjh",
+   "updates": [
+    {
+     "at": "2026-08-11T14:50:40.309Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-11T15:28:44.393Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-11T16:49:24.503Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-11T16:49:34.107Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-11T20:06:50.345Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-11T20:06:56.575Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "76t89hbfb09h",
+   "name": "Incident with Pull Requests and Issues",
+   "impact": "minor",
+   "created_at": "2026-08-12T16:16:18.003Z",
+   "monitoring_at": "2026-08-12T16:35:40.052Z",
+   "resolved_at": "2026-08-12T16:41:18.768Z",
+   "shortlink": "https://stspg.io/ssd9z8l2g46v",
+   "updates": [
+    {
+     "at": "2026-08-12T16:16:18.105Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-12T16:24:30.991Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-12T16:35:40.052Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-12T16:38:38.345Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-12T16:41:18.768Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lsvy8xsf0gxv",
+   "name": "Disruption with Login and Release Asset downloads",
+   "impact": "major",
+   "created_at": "2026-08-12T21:39:05.231Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-12T22:56:39.025Z",
+   "shortlink": "https://stspg.io/xp36nwz4rrh1",
+   "updates": [
+    {
+     "at": "2026-08-12T21:39:05.267Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-12T21:43:25.632Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-12T22:22:11.444Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-12T22:56:39.025Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "24t8gsgqx2qb",
+   "name": "Errors with the Fable 5 Model in Copilot",
+   "impact": "minor",
+   "created_at": "2026-08-13T14:43:25.203Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-13T15:47:22.384Z",
+   "shortlink": "https://stspg.io/8htrnxk0q09v",
+   "updates": [
+    {
+     "at": "2026-08-13T14:43:25.299Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:50:10.040Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:23:39.378Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:47:15.736Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:47:22.384Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k8vbzwqjkxzn",
+   "name": "Incident with Webhooks",
+   "impact": "minor",
+   "created_at": "2026-08-13T14:45:40.430Z",
+   "monitoring_at": "2026-08-13T15:33:02.241Z",
+   "resolved_at": "2026-08-13T15:36:34.631Z",
+   "shortlink": "https://stspg.io/f0cgtdc0kqxg",
+   "updates": [
+    {
+     "at": "2026-08-13T14:45:40.503Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Webhooks",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:46:11.195Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:46:23.248Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:46:52.592Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:56:45.535Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Packages",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T14:58:49.294Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Packages",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:33:02.241Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Packages",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:33:54.578Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Packages",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-13T15:36:34.631Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Packages",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pf25whpq58hh",
+   "name": "Disruption with GHEC Team Sync",
+   "impact": "minor",
+   "created_at": "2026-08-13T16:21:33.104Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-13T18:27:54.660Z",
+   "shortlink": "https://stspg.io/l6tmhqw07cmj",
+   "updates": [
+    {
+     "at": "2026-08-13T16:21:33.148Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-13T16:21:51.860Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-13T18:27:38.561Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-13T18:27:54.660Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "zkxwbgr0cnmx",
+   "name": "Incident with GitHub.com",
+   "impact": "critical",
+   "created_at": "2026-08-17T13:40:03.629Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-17T21:15:46.623Z",
+   "shortlink": "https://stspg.io/y1fl26l6wpzr",
+   "updates": [
+    {
+     "at": "2026-08-17T13:40:03.705Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-17T13:41:47.293Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T13:42:42.839Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T13:44:02.620Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T13:45:45.603Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T13:46:37.811Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T13:58:14.342Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:04:45.634Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:24:53.572Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:31:25.490Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:45:53.507Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "partial_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:49:24.334Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "partial_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:54:14.293Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:58:09.061Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:58:12.889Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T14:58:17.503Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T15:01:40.102Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Webhooks",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T15:10:00.140Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T15:21:36.419Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "partial_outage"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T15:40:44.774Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T15:42:25.338Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T16:16:13.252Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T16:36:25.036Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "major_outage"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T16:59:38.127Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T17:30:49.644Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T17:34:22.597Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T17:36:29.677Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T18:11:30.659Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "degraded_performance"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T18:23:47.934Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T18:48:19.573Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "major_outage"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T19:01:45.578Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T19:13:20.651Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T20:08:40.686Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T20:22:28.795Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T20:45:28.856Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-17T21:15:46.623Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Git Operations",
+       "operational"
+      ],
+      [
+       "Webhooks",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ],
+      [
+       "Copilot",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bmpybhnrky3x",
+   "name": "Intermittent failures in runner group and runner-related permissions pages",
+   "impact": "minor",
+   "created_at": "2026-08-18T07:40:35.676Z",
+   "monitoring_at": "2026-08-18T07:40:42.206Z",
+   "resolved_at": "2026-08-18T11:42:59.304Z",
+   "shortlink": "https://stspg.io/98zqb1k9jh0x",
+   "updates": [
+    {
+     "at": "2026-08-18T07:40:35.712Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-18T07:40:42.206Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-18T10:41:40.666Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-18T11:24:06.305Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-08-18T11:42:59.304Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "gx7js8bd0jpz",
+   "name": "Incident with Actions",
+   "impact": "major",
+   "created_at": "2026-08-18T09:36:40.322Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-18T10:23:23.000Z",
+   "shortlink": "https://stspg.io/q3ck88mqw08z",
+   "updates": [
+    {
+     "at": "2026-08-18T09:36:40.354Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-18T10:23:23.000Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "bhbcjn4n3jzp",
+   "name": "Intermittent failures creating agent tasks",
+   "impact": "critical",
+   "created_at": "2026-08-20T14:43:01.531Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-21T00:37:20.224Z",
+   "shortlink": "https://stspg.io/py1yl5mnq89c",
+   "updates": [
+    {
+     "at": "2026-08-20T14:43:01.567Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T14:51:51.495Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T15:01:51.859Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T15:41:11.771Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T16:14:46.251Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T17:05:20.047Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T17:32:39.883Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T18:04:55.838Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T18:45:23.427Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T19:35:31.262Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-20T20:37:06.155Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-21T00:37:20.224Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "wms44hv62t3p",
+   "name": "Degraded Git Operations over SSH",
+   "impact": "none",
+   "created_at": "2026-08-21T14:00:00.000Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-21T14:00:00.000Z",
+   "shortlink": "https://stspg.io/9nls6g9ln8p4",
+   "updates": [
+    {
+     "at": "2026-08-21T14:00:00.000Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "wt3hjqcrczfg",
+   "name": "Elevated errors on Fable 5 due to upstream provider",
+   "impact": "major",
+   "created_at": "2026-08-24T07:12:05.373Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-24T07:58:41.636Z",
+   "shortlink": "https://stspg.io/4dz9rv14dz14",
+   "updates": [
+    {
+     "at": "2026-08-24T07:12:05.431Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-24T07:12:33.362Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-24T07:58:41.636Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lyppgxbq1nyk",
+   "name": "Actions delays in starting runs",
+   "impact": "minor",
+   "created_at": "2026-08-24T13:56:54.972Z",
+   "monitoring_at": "2026-08-24T14:26:11.194Z",
+   "resolved_at": "2026-08-24T14:34:42.451Z",
+   "shortlink": "https://stspg.io/v6ysclb9vcbd",
+   "updates": [
+    {
+     "at": "2026-08-24T13:56:55.051Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-24T14:22:59.979Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-24T14:26:11.194Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-24T14:34:42.451Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hcbtzksccj2f",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "created_at": "2026-08-26T15:09:03.575Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-26T16:07:52.512Z",
+   "shortlink": "https://stspg.io/4s4bvnc0frrj",
+   "updates": [
+    {
+     "at": "2026-08-26T15:09:03.607Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-26T16:07:52.512Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "y1t7p9fzrlj2",
+   "name": "Incident with Actions",
+   "impact": "critical",
+   "created_at": "2026-08-26T15:11:58.254Z",
+   "monitoring_at": "2026-08-26T17:54:33.454Z",
+   "resolved_at": "2026-08-26T18:01:30.665Z",
+   "shortlink": "https://stspg.io/pg14nv9m3095",
+   "updates": [
+    {
+     "at": "2026-08-26T15:11:58.307Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T15:12:21.306Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T15:23:10.599Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T15:48:07.385Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T16:14:16.981Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T16:49:07.342Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T16:50:28.428Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T17:32:22.120Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T17:54:33.454Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T18:00:48.674Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T18:01:30.665Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kfspvrz14xr0",
+   "name": "Incident with Actions and Pull Requests",
+   "impact": "minor",
+   "created_at": "2026-08-26T22:56:31.800Z",
+   "monitoring_at": "2026-08-27T00:26:05.990Z",
+   "resolved_at": "2026-08-27T00:26:44.772Z",
+   "shortlink": "https://stspg.io/nrbwjftcz72d",
+   "updates": [
+    {
+     "at": "2026-08-26T22:56:31.878Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-26T22:57:08.551Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T00:01:05.905Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T00:25:58.933Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T00:26:05.990Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T00:26:44.772Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5bn0vk444m1w",
+   "name": "Disruption with GitHub Billing",
+   "impact": "minor",
+   "created_at": "2026-08-26T23:37:20.579Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-27T19:44:08.799Z",
+   "shortlink": "https://stspg.io/cpgst4hly3mh",
+   "updates": [
+    {
+     "at": "2026-08-26T23:37:20.628Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-26T23:42:06.271Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T00:31:22.335Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T01:35:35.233Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T14:49:36.266Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T16:20:23.748Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T17:58:39.316Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-08-27T19:44:08.799Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "tx9qn4khd664",
+   "name": "Incident with Copilot AI Model Providers",
+   "impact": "critical",
+   "created_at": "2026-08-27T10:04:52.529Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-08-27T12:12:58.387Z",
+   "shortlink": "https://stspg.io/573gc8p4328b",
+   "updates": [
+    {
+     "at": "2026-08-27T10:04:52.621Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T10:43:00.946Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T11:58:04.976Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T12:12:47.566Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-27T12:12:58.387Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7fxts6gmq5gr",
+   "name": "Elevated rate of errors for OpenAI models provided by Copilot",
+   "impact": "minor",
+   "created_at": "2026-08-31T09:15:48.908Z",
+   "monitoring_at": "2026-08-31T09:51:13.994Z",
+   "resolved_at": "2026-08-31T09:58:14.157Z",
+   "shortlink": "https://stspg.io/8trzn5bjrtnn",
+   "updates": [
+    {
+     "at": "2026-08-31T09:15:48.981Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-31T09:22:18.980Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-31T09:48:12.092Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-31T09:51:13.994Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-31T09:58:02.165Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-08-31T09:58:14.157Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jk2dy5h9yp3m",
+   "name": "Delays in commit processing",
+   "impact": "minor",
+   "created_at": "2026-09-01T15:00:22.104Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-09-01T16:01:21.369Z",
+   "shortlink": "https://stspg.io/0xbhhq84v4mt",
+   "updates": [
+    {
+     "at": "2026-09-01T15:00:22.181Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-01T15:00:46.084Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-01T16:00:50.423Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-01T16:01:21.369Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ktdr5t0xwnhp",
+   "name": "Incident with Grok Copilot AI Model Provider",
+   "impact": "minor",
+   "created_at": "2026-09-03T14:17:27.485Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-09-03T17:11:47.860Z",
+   "shortlink": "https://stspg.io/p217h6l54208",
+   "updates": [
+    {
+     "at": "2026-09-03T14:17:27.565Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-03T14:20:35.378Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-03T14:22:44.366Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-03T17:11:39.081Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-03T17:11:47.860Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zw1hbx2yyhvr",
+   "name": "Disruption with Copilot Code Review",
+   "impact": "major",
+   "created_at": "2026-09-04T20:39:03.203Z",
+   "monitoring_at": "2026-09-04T22:25:44.372Z",
+   "resolved_at": "2026-09-04T22:26:46.740Z",
+   "shortlink": "https://stspg.io/dddfhld6fj0z",
+   "updates": [
+    {
+     "at": "2026-09-04T20:39:03.249Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-04T20:57:53.116Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-04T21:54:22.688Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-04T22:25:44.372Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-09-04T22:26:46.740Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "r05vk75c594j",
+   "name": "Degradation in repos contents API",
+   "impact": "minor",
+   "created_at": "2026-09-04T22:02:15.790Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-09-04T22:23:34.887Z",
+   "shortlink": "https://stspg.io/vhmsw2rhdcgv",
+   "updates": [
+    {
+     "at": "2026-09-04T22:02:15.829Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-04T22:23:34.887Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "0rn90wk115q9",
+   "name": "Incident with several GitHub Services",
+   "impact": "critical",
+   "created_at": "2026-09-13T09:16:11.480Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-09-13T10:44:55.016Z",
+   "shortlink": "https://stspg.io/8f3xch4y0v2k",
+   "updates": [
+    {
+     "at": "2026-09-13T09:16:11.624Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-13T09:25:56.000Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-13T09:36:23.221Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-13T10:26:55.219Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-13T10:28:45.961Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ],
+      [
+       "Issues",
+       "degraded_performance"
+      ],
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ],
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-13T10:44:55.016Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ],
+      [
+       "Issues",
+       "operational"
+      ],
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ],
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kzh5j0mt7qwc",
+   "name": "Actions Larger Runner Jobs for some customers may be slow to start",
+   "impact": "minor",
+   "created_at": "2026-09-14T18:40:25.082Z",
+   "monitoring_at": "2026-09-14T19:01:52.783Z",
+   "resolved_at": "2026-09-14T19:35:48.136Z",
+   "shortlink": "https://stspg.io/f2b6fd4l83wy",
+   "updates": [
+    {
+     "at": "2026-09-14T18:40:25.134Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-14T19:01:52.783Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-09-14T19:35:48.136Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "qwdwmtqghpk5",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "created_at": "2026-09-15T09:47:15.093Z",
+   "monitoring_at": "2026-09-15T09:48:04.095Z",
+   "resolved_at": "2026-09-15T11:17:22.038Z",
+   "shortlink": "https://stspg.io/6pn81yd1x4hz",
+   "updates": [
+    {
+     "at": "2026-09-15T09:47:15.162Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-15T09:48:04.095Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-09-15T10:20:13.627Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-15T10:32:25.736Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-15T11:09:33.869Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-15T11:17:13.405Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-15T11:17:22.038Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bk7zgdcq7s9t",
+   "name": "Disruption with some GitHub services",
+   "impact": "minor",
+   "created_at": "2026-09-15T19:11:31.344Z",
+   "monitoring_at": "2026-09-15T19:48:02.813Z",
+   "resolved_at": "2026-09-15T20:00:50.512Z",
+   "shortlink": "https://stspg.io/tbh60vgxfxj6",
+   "updates": [
+    {
+     "at": "2026-09-15T19:11:31.396Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-15T19:48:02.813Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-09-15T20:00:50.512Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "nlxnbqnkdzdl",
+   "name": "Degradation with Gemini 3.8 Flash",
+   "impact": "major",
+   "created_at": "2026-09-16T07:20:59.980Z",
+   "monitoring_at": "2026-09-16T11:45:34.367Z",
+   "resolved_at": "2026-09-16T17:48:49.246Z",
+   "shortlink": "https://stspg.io/hsjy12f57b24",
+   "updates": [
+    {
+     "at": "2026-09-16T07:21:00.055Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-16T08:28:57.275Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "partial_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-16T10:58:41.042Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-16T11:45:34.367Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-16T17:48:49.246Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nvy2q96mcmyg",
+   "name": "Elevated rate of errors for OpenAI models provided by Copilot",
+   "impact": "minor",
+   "created_at": "2026-09-17T20:59:02.074Z",
+   "monitoring_at": "2026-09-17T21:39:28.929Z",
+   "resolved_at": "2026-09-17T21:49:01.417Z",
+   "shortlink": "https://stspg.io/t938cy7649sn",
+   "updates": [
+    {
+     "at": "2026-09-17T20:59:02.127Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-17T21:39:28.929Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-17T21:49:01.417Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Copilot AI Model Providers",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f6yrxnz5f7bs",
+   "name": "Incident with Pull Requests",
+   "impact": "minor",
+   "created_at": "2026-09-20T22:13:37.889Z",
+   "monitoring_at": "2026-09-20T22:27:28.769Z",
+   "resolved_at": "2026-09-20T23:22:16.710Z",
+   "shortlink": "https://stspg.io/cx8xcm6k8f9s",
+   "updates": [
+    {
+     "at": "2026-09-20T22:13:37.969Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pull Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-20T22:27:28.769Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-20T22:32:02.624Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-20T23:22:16.710Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pull Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "8zc63m64hy36",
+   "name": "Incident across several services",
+   "impact": "minor",
+   "created_at": "2026-09-23T10:11:12.845Z",
+   "monitoring_at": "2026-09-24T04:55:27.414Z",
+   "resolved_at": "2026-09-24T04:55:33.949Z",
+   "shortlink": "https://stspg.io/m1ps7yrhp4n8",
+   "updates": [
+    {
+     "at": "2026-09-23T10:11:12.927Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T10:20:06.970Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T10:57:57.451Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T10:58:27.097Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T11:38:30.053Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T13:35:44.672Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T17:01:27.947Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T17:30:30.444Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T18:42:01.379Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T20:26:02.259Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-23T21:39:30.068Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-24T00:16:49.448Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-24T02:00:37.040Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-24T03:14:15.709Z",
+     "status": "investigating",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-24T04:55:27.414Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-09-24T04:55:33.949Z",
+     "status": "resolved",
+     "components": [
+      [
+       "API Requests",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1dk955gg3bvz",
+   "name": "Disruption with billing information updates",
+   "impact": "minor",
+   "created_at": "2026-09-24T16:51:32.619Z",
+   "monitoring_at": "2026-09-24T20:24:57.876Z",
+   "resolved_at": "2026-09-24T20:41:12.518Z",
+   "shortlink": "https://stspg.io/g2q4g5kv9frp",
+   "updates": [
+    {
+     "at": "2026-09-24T16:51:32.660Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T16:51:48.684Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T17:40:15.902Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T18:22:35.640Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T20:10:12.006Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T20:24:57.876Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-09-24T20:41:12.518Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "169pg72gg9jr",
+   "name": "Copilot Code Review is unable to complete reviews",
+   "impact": "critical",
+   "created_at": "2026-09-28T21:16:39.012Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-09-28T22:08:20.216Z",
+   "shortlink": "https://stspg.io/phqvtmdm3y2m",
+   "updates": [
+    {
+     "at": "2026-09-28T21:16:39.060Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-28T21:23:59.226Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-28T22:08:12.851Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-09-28T22:08:20.216Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "dqn46wtvbdzv",
+   "name": "[Retroactive] Actions workflow run failures after deployment gate approvals",
+   "impact": "minor",
+   "created_at": "2026-10-01T02:00:00.000Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-10-01T02:00:00.000Z",
+   "shortlink": "https://stspg.io/f0yg8jk2gm80",
+   "updates": [
+    {
+     "at": "2026-10-01T02:00:00.000Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "c8466lzvnmsv",
+   "name": "Elevated request latency",
+   "impact": "minor",
+   "created_at": "2026-10-01T13:37:33.066Z",
+   "monitoring_at": "2026-10-01T13:51:20.147Z",
+   "resolved_at": "2026-10-01T13:57:59.327Z",
+   "shortlink": "https://stspg.io/cz0ngh11q0tf",
+   "updates": [
+    {
+     "at": "2026-10-01T13:37:33.128Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-10-01T13:39:10.094Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-10-01T13:51:20.147Z",
+     "status": "monitoring",
+     "components": []
+    },
+    {
+     "at": "2026-10-01T13:57:59.327Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  },
+  {
+   "id": "2dpbcq5j165n",
+   "name": "Actions Job Delays",
+   "impact": "minor",
+   "created_at": "2026-10-01T14:47:48.138Z",
+   "monitoring_at": "2026-10-01T15:10:52.227Z",
+   "resolved_at": "2026-10-01T17:56:54.260Z",
+   "shortlink": "https://stspg.io/kdqxfjn5qg6q",
+   "updates": [
+    {
+     "at": "2026-10-01T14:47:48.228Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T14:54:13.101Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T15:02:41.043Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T15:10:52.227Z",
+     "status": "monitoring",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T15:20:46.089Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T15:29:46.969Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T16:10:24.539Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T16:48:51.025Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T17:50:54.351Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-01T17:56:54.260Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3q1yb5m7ltvb",
+   "name": "Incident with Actions",
+   "impact": "critical",
+   "created_at": "2026-10-05T19:11:58.382Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-10-05T22:49:42.660Z",
+   "shortlink": "https://stspg.io/c11dc9nb1zdq",
+   "updates": [
+    {
+     "at": "2026-10-05T19:11:58.492Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T19:15:17.486Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T19:50:50.720Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T20:39:27.955Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T20:47:22.557Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T21:09:15.654Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T21:22:39.017Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "major_outage"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T21:31:18.177Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T21:32:31.460Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "degraded_performance"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T21:54:23.028Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "degraded_performance"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T22:40:41.795Z",
+     "status": "investigating",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    },
+    {
+     "at": "2026-10-05T22:49:42.660Z",
+     "status": "resolved",
+     "components": [
+      [
+       "Pages",
+       "operational"
+      ],
+      [
+       "Actions",
+       "operational"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2kxnqcxcrr7f",
+   "name": "Disruption with some GitHub services",
+   "impact": "major",
+   "created_at": "2026-10-05T23:47:45.202Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-10-06T01:32:43.679Z",
+   "shortlink": "https://stspg.io/pjcfc4c3pm7g",
+   "updates": [
+    {
+     "at": "2026-10-05T23:47:45.254Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-10-06T00:05:58.926Z",
+     "status": "investigating",
+     "components": []
+    },
+    {
+     "at": "2026-10-06T01:32:43.679Z",
+     "status": "resolved",
+     "components": []
+    }
+   ]
+  }
+ ]
+}

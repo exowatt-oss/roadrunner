@@ -1,0 +1,9 @@
+{
+  "logLevel": "info",
+  "gc": {
+    "reservedSpace": "20GB",
+    "maxUsedSpace": "120GB",
+    "minFreeSpace": "25%",
+    "sweepSize": "10GB"
+  }
+}
